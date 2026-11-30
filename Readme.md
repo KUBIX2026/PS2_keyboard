@@ -79,20 +79,7 @@ Descripción del algoritmo
   <img src="Imagenes/3_fsm (1).svg" alt="Máquina de estados del flujo principal" width="700">
   <br><em>Figura FP-3. Máquina de control del flujo principal.</em>
 </p>
-La unidad de control recibe `VALID_i`, `COMP_ERR`, `DONE` (más `CLK_SYS`, `DATA_PS2` y `CLK_PS2`) y emite `RST`.
- 
-| Estado | `rst` | Transición |
-| :-- | :-: | :-- |
-| `START` | 1 | Incondicional → `RX` |
-| `RX` | 0 | → `COMP_ERR` |
-| `COMP_ERR` | 0 | `COMP_ERR = 1` → `RX` · `COMP_ERR = 0` → `ID_TRAMA` |
-| `ID_TRAMA` | 0 | → `VALID_i` |
-| `VALID_i` | 0 | `i = -1` → `clean` · `i >= 0` → `SALIDA_NES` |
-| `SALIDA_NES` | 0 | → `DONE` |
-| `DONE` | 0 | `done_t < 30` → `DONE` · `done_t >= 30` → `clean` |
-| `clean` | 0 | → `RX` |
- 
----
+
  
 ## 6. Recepción teclado → host
  
@@ -126,20 +113,7 @@ Descripción del algoritmo
   <img src="Imagenes/recepcion_3_fsm.svg" alt="Máquina de estados de la recepción" width="760">
   <br><em>Figura RX-3. Unidad de control de la recepción (Control RX).</em>
 </p>
-Entradas del control: `DATA_PS2`, `CLK_PS2`, `OK_1`, `OK_2`. Salidas: `RST`, `DEC_SH`, `ERROR`.
- 
-| Estado | `rst` | `dec_sh` | `error` | Transición |
-| :-- | :-: | :-: | :-: | :-- |
-| `START` | 1 | 0 | 0 | Incondicional → `NEG_CLK` |
-| `NEG_CLK` | 0 | 0 | 0 | `CLK_PS2 = 1` → permanece · `CLK_PS2 = 0` → `DEC_SH` |
-| `DEC_SH` | 0 | 1 | 0 | → `POS_CLK` |
-| `POS_CLK` | 0 | 0 | 0 | `CLK_PS2 = 0` → permanece · `CLK_PS2 = 1` → `COMP_BITC` |
-| `COMP_BITC` | 0 | 0 | 0 | `OK_1 = 0` → `NEG_CLK` · `OK_1 = 1` → `COMP_PAR` |
-| `COMP_PAR` | 0 | 0 | 0 | `OK_2 = 1` → `Done` · `OK_2 = 0` → estado de error |
-| Error | 0 | 0 | 1 | → fin de recepción con `ERROR = 1` |
-| `Done` | — | — | 0 | Trama válida: `data_RX` disponible |
- 
----
+
  
 ## 7. Transmisión host → teclado e identificación de trama (en elaboración)
  
