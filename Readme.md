@@ -55,7 +55,7 @@
   <img src="Imagenes/1_diagrama_de_flujo.svg" alt="Diagrama de flujo principal del driver PS/2" width="420">
   <br><em>Figura FP-1. Diagrama de flujo principal.</em>
 </p>
-**Descripción del algoritmo**
+Descripción del algoritmo
  
 1. **Inicio:** `out_RX[0:7] = 0`, `F0 = 0`, `done_t = 0`, `Error = 0`.
 2. **`RX_Teclado`:** subproceso de recepción de una trama del teclado (sección 6).
@@ -68,7 +68,7 @@
 ### 5.2 Camino de datos (FP-2)
  
 <p align="center">
-  <img src="Imagenes/2_camino_de_datos.svg" alt="Camino de datos del flujo principal" width="700">
+  <img src="Imagenes/2_data_path (1).svg" alt="Camino de datos del flujo principal" width="700">
   <br><em>Figura FP-2. Camino de datos del flujo principal.</em>
 </p>
 | Bloque | Función | Entradas | Salidas |
@@ -83,7 +83,7 @@
 ### 5.3 Máquina de estados (FP-3)
  
 <p align="center">
-  <img src="Imagenes/3_fsm.svg" alt="Máquina de estados del flujo principal" width="700">
+  <img src="Imagenes/3_fsm (1).svg" alt="Máquina de estados del flujo principal" width="700">
   <br><em>Figura FP-3. Máquina de control del flujo principal.</em>
 </p>
 La unidad de control recibe `VALID_i`, `COMP_ERR`, `DONE` (más `CLK_SYS`, `DATA_PS2` y `CLK_PS2`) y emite `RST`.
@@ -108,7 +108,7 @@ Implementa la capa de protocolo: el teclado genera el reloj y el host debe **mue
 ### 6.1 Diagrama de flujo (RX-1)
  
 <p align="center">
-  <img src="Imagenes/1_diagrama_de_flujo.svg" alt="Diagrama de flujo de la recepción teclado a host" width="380">
+  <img src="Imagenes/recepcion_1_diagrama_de_flujo.svg" alt="Diagrama de flujo de la recepción teclado a host" width="380">
   <br><em>Figura RX-1. Diagrama de flujo de la recepción teclado → host.</em>
 </p>
 **Descripción del algoritmo**
@@ -122,7 +122,7 @@ Implementa la capa de protocolo: el teclado genera el reloj y el host debe **mue
 ### 6.2 Camino de datos (RX-2)
  
 <p align="center">
-  <img src="diagramas/recepcion/2_camino_de_datos.svg" alt="Camino de datos de la recepción" width="650">
+  <img src="Imagenes/recepcion_2_data_path.svg" alt="Camino de datos de la recepción" width="650">
   <br><em>Figura RX-2. Camino de datos de la recepción.</em>
 </p>
 | Bloque | Tipo | Función | Control / entradas | Salida |
@@ -136,7 +136,7 @@ Implementa la capa de protocolo: el teclado genera el reloj y el host debe **mue
 ### 6.3 Máquina de estados (RX-3)
  
 <p align="center">
-  <img src="Imagenes/3_fsm.svg" alt="Máquina de estados de la recepción" width="760">
+  <img src="Imagenes/recepcion_3_fsm.svg" alt="Máquina de estados de la recepción" width="760">
   <br><em>Figura RX-3. Unidad de control de la recepción (Control RX).</em>
 </p>
 Entradas del control: `DATA_PS2`, `CLK_PS2`, `OK_1`, `OK_2`. Salidas: `RST`, `DEC_SH`, `ERROR`.
