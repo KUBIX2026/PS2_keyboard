@@ -63,7 +63,8 @@ module datapathPS2_FLUJO(
     end
   end
 
-  // ID_TRAMA y VALID_i: se guarda i para usarlo en el estado SALIDA_NES.
+  // ID_TRAMA carga i solo para un scancode reconocido; F0 y los codigos
+  // desconocidos conservan el valor que ya tenia el registro.
   wire [2:0] indice;
   reg  [3:0] i;
 
@@ -74,8 +75,8 @@ module datapathPS2_FLUJO(
   always @(posedge clk) begin
     if (rst || clear_done) begin
       i <= I_INVALIDO;
-    end else if (load_i) begin
-      i <= idx_valid ? {1'b0, indice} : I_INVALIDO;
+    end else if (load_i && idx_valid) begin
+      i <= {1'b0, indice};
     end
   end
 
@@ -85,6 +86,7 @@ module datapathPS2_FLUJO(
   // solo se procesa el prefijo o un codigo desconocido.
   salida_nes u_salida(
     .clk(clk), .rst(rst), .start(salida_start), .is_f0(is_f0),
+    .clear_f0(clear_done),
     .idx(i[2:0]), .idx_valid(valid_i && !load_i),
     .out_RX(out_RX), .F0(), .done()
   );

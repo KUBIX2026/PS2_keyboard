@@ -4,7 +4,7 @@
 // Implementa el flujo de IdentificarTramaFlujoV3.png: un "switch case grande"
 // (combinacional). V3 contempla:
 //
-//     Inicio: data_RX, Load C, i = -1
+//     Entrada: data_RX. El registro i pertenece al flujo general.
 //       data_RX == 0xF0 ?      -> si: is_f0 = 1 (el bloque de salida fija F0 = 1)
 //       data_RX == 0x3B|0x75 ? -> si: i = 0
 //       data_RX == 0x42|0x06 ? -> si: i = 1
@@ -19,25 +19,22 @@
 // Este modulo expone lo que V3 usa:
 //   - is_f0     : 1 cuando llega el break code 0xF0.
 //   - indice    : indice de tecla de control (0..7).
-//   - idx_valid : 1 si 'indice' es valido; 0 => "i = -1" = no hizo nada.
+//   - idx_valid : 1 si 'indice' es valido; 0 si no se decodifico un boton.
 //
-// El "i = -1" del Inicio es el centinela que identifica "no hizo nada" desde
-// afuera: como 'indice' es de 3 bits sin signo, -1 no es representable, asi
-// que ese estado "nada" se expone con idx_valid = 0 (indice solo tiene
-// sentido cuando idx_valid = 1).
+// ID_trama solo decodifica. El flujo usa idx_valid para decidir si carga i.
 //============================================================================
 module ID_trama(
   input  [7:0] data_rx,   // byte recibido del RX_PS2
 
   output reg       is_f0,     // 1 => break code (0xF0) -> Recepcion
   output reg [2:0] indice,    // indice de tecla de control (0..7), valido si idx_valid
-  output reg       idx_valid  // 0 => i = -1 (no hizo nada); 1 => 'indice' valido
+  output reg       idx_valid  // 1 => 'indice' valido
 );
 
   always @(*) begin
-    // --- Inicio: valores por defecto (i = -1, sin accion) ---
+    // --- Valores por defecto: sin boton reconocido ---
     is_f0     = 1'b0;
-    indice    = 3'd0;    // sin significado mientras idx_valid = 0 (i = -1 = nada)
+    indice    = 3'd0;    // sin significado mientras idx_valid = 0
     idx_valid = 1'b0;
 
     // --- Switch case grande (tal como el diagrama V3) ---
@@ -73,7 +70,7 @@ module ID_trama(
       end
 
       default: begin
-        // "volver" -> sin accion (i = -1, idx_valid = 0)
+        // "volver" -> idx_valid = 0, el flujo conserva i.
       end
     endcase
   end

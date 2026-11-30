@@ -11,8 +11,8 @@
 //   data_RX = 0xF0?            -> is_f0 (viene de ID_trama)
 //     Si -> F0 = 1             -> esperar el scancode de la tecla soltada
 //     No -> i_tradANes = -1?
-//             Si -> no hay indice valido -> mantener o limpiar F0
-//             No -> out_RX[i] = F0 ; luego F0 = 0
+//             Si -> no hay indice valido -> limpiar F0
+//             No -> out_RX[i] = ~F0; F0 se limpia con clear_f0 al finalizar DONE
 //
 // Interfaz tipo datapath: 'start' es un pulso de un ciclo que ordena procesar
 // el byte actual (is_f0, idx, idx_valid). 'done' se levanta un ciclo al
@@ -30,6 +30,7 @@ module salida_nes(
   input        clk,
   input        rst,       // reset sincrono: F0=0, out_RX=0x00, done=0
   input        start,     // pulso de un ciclo: procesar el byte actual
+  input        clear_f0,  // pulso de un ciclo al finalizar DONE
   input        is_f0,     // 1 => el byte actual es 0xF0 (de ID_trama)
   input  [2:0] idx,       // indice de tecla (de ID_trama)
   input        idx_valid, // 1 => 'idx' corresponde a una tecla reconocida
@@ -50,16 +51,18 @@ module salida_nes(
       out_RX <= 8'h00;
       F0     <= 1'b0;
       done   <= 1'b0;
+    end else if (clear_f0) begin
+      F0   <= 1'b0;
+      done <= 1'b0;
     end else if (start) begin
       if (is_f0) begin
         // data_RX = 0xF0?  Si -> F0 = 1
         F0 <= 1'b1;
       end else if (idx_valid) begin
         // No 0xF0 y i >= 0 -> boton i = estado presionado/soltado.
-        // Diagrama: out_RX[i] = F0. Semantica NES: presionado=1, soltado=0,
-        // por eso se escribe el complemento (~F0). Luego F0 = 0.
+        // Semantica NES: presionado=1, soltado=0.
+        // F0 conserva su valor hasta el pulso clear_f0.
         out_RX[idx] <= ~F0;
-        F0          <= 1'b0;
       end else begin
         // No 0xF0 y sin indice valido -> F0 = 0
         F0 <= 1'b0;

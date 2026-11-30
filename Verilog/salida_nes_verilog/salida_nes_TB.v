@@ -15,6 +15,7 @@ module salida_nes_TB;
   reg        clk;
   reg        rst;
   reg        start;
+  reg        clear_f0;
   reg        is_f0;
   reg  [2:0] idx;
   reg        idx_valid;
@@ -24,7 +25,7 @@ module salida_nes_TB;
   wire       done;
 
   salida_nes uut(
-    .clk(clk), .rst(rst), .start(start),
+    .clk(clk), .rst(rst), .start(start), .clear_f0(clear_f0),
     .is_f0(is_f0), .idx(idx), .idx_valid(idx_valid),
     .out_RX(out_RX), .F0(F0), .done(done)
   );
@@ -56,7 +57,7 @@ module salida_nes_TB;
     $dumpfile("salida_nes_TB.vcd");
     $dumpvars(-1, uut);
 
-    is_f0 = 0; idx = 0; idx_valid = 0; start = 0;
+    is_f0 = 0; idx = 0; idx_valid = 0; start = 0; clear_f0 = 0;
     rst = 1; @(negedge clk); @(negedge clk); rst = 0;
 
     $display("--- make boton 2 (presionado => out_RX[2]=1) ---");
@@ -65,8 +66,15 @@ module salida_nes_TB;
     $display("--- break code 0xF0 (F0 -> 1) ---");
     procesar(1'b1, 3'd0, 1'b0);
 
-    $display("--- boton 2 tras 0xF0 (soltado => out_RX[2]=0, F0 -> 0) ---");
+    $display("--- boton 2 tras 0xF0 (soltado => out_RX[2]=0, F0 se conserva) ---");
     procesar(1'b0, 3'd2, 1'b1);
+    if (out_RX !== 8'h00 || F0 !== 1'b1)
+      $fatal(1, "El break debe soltar el boton y conservar F0 hasta clear_f0");
+    clear_f0 = 1'b1;
+    @(negedge clk);
+    clear_f0 = 1'b0;
+    if (out_RX !== 8'h00 || F0 !== 1'b0)
+      $fatal(1, "clear_f0 debe consumir F0 y conservar out_RX");
 
     $display("--- make boton 5 (presionado => out_RX[5]=1) ---");
     procesar(1'b0, 3'd5, 1'b1);

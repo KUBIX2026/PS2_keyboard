@@ -72,16 +72,26 @@ module PS2_FLUJO_TB;
   endtask
 
   integer ciclos_done = 0;
+  wire F0 = uut.u_datapath.u_salida.F0;
+  reg f0_aplicado;
 
   always @(posedge clk) begin
     if (rst) begin
       ciclos_done = 0;
+      f0_aplicado = 1'b0;
+    end else if (uut.salida_start && uut.valid_i && !uut.load_i) begin
+      f0_aplicado = F0;
     end else if (uut.count_done) begin
+      if (F0 !== f0_aplicado)
+        $fatal(1, "F0 debe conservarse durante DONE");
       ciclos_done = ciclos_done + 1;
     end else if (uut.clear_done) begin
       if (ciclos_done != 30)
         $fatal(1, "DONE: se esperaban 30 incrementos, hubo %0d", ciclos_done);
       ciclos_done = 0;
+      #1;
+      if (F0 !== 1'b0 || uut.u_datapath.done_t !== 5'd0 || uut.valid_i !== 1'b0)
+        $fatal(1, "Al finalizar DONE deben limpiarse F0, done_t e i");
     end
   end
 
