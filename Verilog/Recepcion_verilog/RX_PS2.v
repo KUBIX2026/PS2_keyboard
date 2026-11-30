@@ -2,11 +2,10 @@
 // RX_PS2 : receptor PS/2 (top) = controlRX_PS2 (FSM) + datapathRX_PS2
 //
 //   data_rx : 8 bits de datos recibidos (validos durante done=1)
-//   error   : 1 si la paridad fallo (valido durante done=1)
+//   error   : 1 si fallo la paridad impar (valido durante done=1)
 //   done    : 1 ciclo en el estado DONE (dato recibido)
 //
-// El registro de desplazamiento mantiene el dato estable desde que ok_1=1
-// hasta el proximo START, por lo que las salidas se exponen directamente.
+// El datapath retiene el ultimo byte valido en su registro de salida.
 //============================================================================
 module RX_PS2( clk , rst , data_ps2 , clk_ps2 , data_rx , error , done );
 

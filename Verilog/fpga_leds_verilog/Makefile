@@ -1,5 +1,5 @@
 #============================================================================
-# Makefile : PS/2 -> Recepcion -> Identificar trama -> LEDs (Tang Nano 9K)
+# Makefile : PS/2 -> PS2_FLUJO -> LEDs (Tang Nano 9K)
 #
 #   make sim    -> compila y simula el TOP con su testbench (iverilog + vvp)
 #   make wave   -> abre las ondas en gtkwave
@@ -17,14 +17,19 @@ CST      = tangnano9k.cst
 # Fuentes RTL (incluye los modulos reutilizados de otras carpetas)
 RX_DIR   = ../Recepcion_verilog
 ID_DIR   = ../IdentificarTrama_verilog
+NES_DIR  = ../salida_nes_verilog
+PS2_DIR  = ../PS2_flujo_verilog
 SRCS     = $(TOP).v leds_ctrl.v \
            $(RX_DIR)/RX_PS2.v $(RX_DIR)/controlRX_PS2.v $(RX_DIR)/datapathRX_PS2.v \
-           $(ID_DIR)/ID_trama.v
+           $(ID_DIR)/ID_trama.v $(NES_DIR)/salida_nes.v \
+           $(PS2_DIR)/PS2_FLUJO.v $(PS2_DIR)/controlPS2_FLUJO.v $(PS2_DIR)/datapathPS2_FLUJO.v
+
+.PHONY: sim wave synth load flash clean
 
 #--------------------------- Simulacion ------------------------------------
 sim:
 	rm -f a.out *.vcd
-	iverilog -g2012 -o a.out $(TOP)_TB.v $(SRCS)
+	iverilog -g2012 -s $(TOP)_TB -o a.out $(TOP)_TB.v $(SRCS)
 	vvp a.out
 
 wave:
@@ -35,12 +40,12 @@ wave:
 # (ya no existe nextpnr-gowin). El CST se pasa a nextpnr via --vopt cst=...
 synth: $(TOP).fs
 
-$(TOP).json: $(SRCS)
+$(TOP).json: $(SRCS) Makefile
 	yosys -p "read_verilog $(SRCS); synth_gowin -top $(TOP) -json $@"
 
 $(TOP)_pnr.json: $(TOP).json $(CST)
 	nextpnr-himbaechel --json $(TOP).json --write $@ \
-		--device $(DEVICE) --vopt family=$(FAMILY) --vopt cst=$(CST)
+		--device $(DEVICE) --freq 27 --vopt family=$(FAMILY) --vopt cst=$(CST)
 
 $(TOP).fs: $(TOP)_pnr.json
 	gowin_pack -d $(FAMILY) -o $@ $(TOP)_pnr.json

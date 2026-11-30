@@ -48,7 +48,7 @@ module RX_PS2_TB;
    endtask
 
    integer i;
-   reg [10:0] frame;    // {stop, parity, data[7:0], start}; el stop no se envia
+   reg [10:0] frame;    // {stop, parity, data[7:0], start}
 
    // Monitor: reporta cada dato recibido (flanco de done)
    always @(posedge done)
@@ -62,9 +62,9 @@ module RX_PS2_TB;
 
         // --- Caso 1: dato 0x5A con paridad impar correcta ---
         // paridad impar de 0x5A (cuatro unos) = 1
-        // La FSM procesa 10 bits: start + 8 datos + paridad (el stop no se usa)
+        // La FSM procesa 11 bits: start + 8 datos + paridad + stop
         frame = {1'b1, 1'b1, 8'h5A, 1'b0};
-        for (i = 0; i < 10; i = i + 1)
+        for (i = 0; i < 11; i = i + 1)
           send_bit(frame[i]);
         @ (posedge clk);
         $display("[%0t] Caso1 data_rx=0x%02h error=%b done=%b (esperado 0x5A, err=0)",
@@ -79,7 +79,7 @@ module RX_PS2_TB;
         // --- Caso 2: dato 0x3C con paridad incorrecta ---
         // paridad impar de 0x3C (cuatro unos) = 1; se envia 0 (mala)
         frame = {1'b1, 1'b0, 8'h3C, 1'b0};
-        for (i = 0; i < 10; i = i + 1)
+        for (i = 0; i < 11; i = i + 1)
           send_bit(frame[i]);
         @ (posedge clk);
         $display("[%0t] Caso2 data_rx=0x%02h error=%b done=%b (esperado err=1)",

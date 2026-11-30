@@ -33,7 +33,7 @@ module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , rst_dp , de
   state  = 0;
  end
 
- // load COMBINACIONAL: se activa SOLO en COMP_PAR con paridad OK. Asi el
+ // load COMBINACIONAL: se activa SOLO en COMP_PAR con trama valida. Asi el
  // datapath captura data_rx en el flanco COMP_PAR->DONE, quedando estable y
  // alineado con el pulso 'done'. Trama invalida (ok_2=0) NO captura.
  assign load = (state == COMP_PAR) & ok_2;
@@ -101,7 +101,7 @@ always @(posedge clk) begin
         rst_dp <= 0;
         dec_sh <= 0;
         done   <= 0;
-        // paridad OK -> DONE sin error ; paridad mala -> ST_ERROR
+        // trama valida -> DONE sin error; trama invalida -> ST_ERROR
         // (la captura de data_rx la hace 'load' combinacional con ok_2)
         if(ok_2) begin
           error <= 0;
