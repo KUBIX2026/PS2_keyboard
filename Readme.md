@@ -39,7 +39,7 @@
 ## Identificación de trama
 
 <p align="center">
-  <img src="diagramas/Identificar%20trama.svg" alt="Identificación de trama">
+  <img src="Imagenes/diagrama_ps2-Identificar trama.drawio.svg" alt="Identificación de trama">
 </p>
 
 
