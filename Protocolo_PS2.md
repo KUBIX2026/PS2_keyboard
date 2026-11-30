@@ -284,7 +284,6 @@ graph TD
 | Iván Felipe Maluche Suárez |
 | Kevin Javier González Luna |
 | Santiago Guillén |
-| Felipe Hortúa |
 
 ## Créditos y referencias
 
