@@ -8,6 +8,10 @@
 - [Identificación de trama](#identificación-de-trama)
 - [Diagrama caja negra](#diagrama-caja-negra)
 - [Diagrama bloques](#diagrama-bloques)
+- [Flujo principal del driver](#5-flujo-principal-del-driver)
+- [Recepción teclado → host](#6-recepción-teclado--host)
+- Transmisión host → teclado (en elaboración)]( #7. Transmisión host → teclado (en elaboración))
+- [Trazabilidad diagrama ↔ RTL](#8-trazabilidad-diagrama--rtl)
 - [Documentación del proyecto](Ps2_alProyecto.md)
 - [Protocolo PS/2](Protocolo_PS2.md)
 
