@@ -65,6 +65,7 @@ Descripción del algoritmo
 6. En caso contrario, **`out_RX[i] = ~F0`**: el bit `i` queda en 1 al presionar la tecla y en 0 al soltarla (`F0 = 1`).
 7. **Espera `done_t = 30`:** el contador `done_t` se incrementa hasta 30 antes de limpiar. <!-- TODO (autor): indicar en una frase el motivo del valor 30 (p. ej. tiempo de mantenimiento de la salida, ciclos de CLK_SYS). -->
 8. **Limpieza:** `F0 = 0`, `done_t = 0`, `i = -1` y retorno a la recepción.
+
 ### 5.2 Camino de datos (FP-2)
  
 <p align="center">
@@ -110,12 +111,14 @@ Descripción del algoritmo
 4. **¿`CLK_PS2 = 1`?** Espera a que el reloj vuelva a alto antes de aceptar el siguiente bit.
 5. **¿`bit_count = 0`?** Si faltan bits, se vuelve al paso 2.
 6. **¿`parity = 1`?** (paridad impar correcta). Si se cumple, `data_RX = data_IN[1:8]` y la recepción termina en `Done`; si no, `Error = 1` y `data_RX = 0`.
+
 ### 6.2 Camino de datos (RX-2)
  
 <p align="center">
   <img src="Imagenes/recepcion_2_data_path.svg" alt="Camino de datos de la recepción" width="650">
   <br><em>Figura RX-2. Camino de datos de la recepción.</em>
 </p>
+
 ### 6.3 Máquina de estados (RX-3)
  
 <p align="center">
