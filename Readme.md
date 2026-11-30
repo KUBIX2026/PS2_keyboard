@@ -71,15 +71,6 @@ Descripción del algoritmo
   <img src="Imagenes/2_data_path (1).svg" alt="Camino de datos del flujo principal" width="700">
   <br><em>Figura FP-2. Camino de datos del flujo principal.</em>
 </p>
-| Bloque | Función | Entradas | Salidas |
-| :-- | :-- | :-- | :-- |
-| `RX_TECLADO` | Recibe una trama PS/2 (ver sección 6) | `DATA_PS2`, `CLK_PS2`, `RST` | `data_RX[0:7]`, `ERROR` |
-| `COMP_ERR` | Comparador: ¿`ERROR = 1`? | `ERROR`, `RST` | `COMP_ERR` |
-| `ID_TRAMA` | Identifica la trama recibida | `data_RX[0:7]` | `F0`, `i` |
-| `VALID_i` | Comparador: ¿`i = -1`? | `i` | `VALID_i` |
-| `SALIDA_NES` | Escribe `out_RX[i] = ~F0` y retiene el resto de bits | `i`, `F0`, `out_RX` (realimentada), `RST` | `out_RX[0:7]` |
-| `COMP_DONE` | Contador y comparador: ¿`done_t = 30`? | `done_t` (realimentada), `RST` | `DONE`, `done_t` |
- 
 ### 5.3 Máquina de estados (FP-3)
  
 <p align="center">
@@ -111,7 +102,7 @@ Implementa la capa de protocolo: el teclado genera el reloj y el host debe **mue
   <img src="Imagenes/recepcion_1_diagrama_de_flujo.svg" alt="Diagrama de flujo de la recepción teclado a host" width="380">
   <br><em>Figura RX-1. Diagrama de flujo de la recepción teclado → host.</em>
 </p>
-**Descripción del algoritmo**
+Descripción del algoritmo
  
 1. **Inicio:** `bit_count` se carga con el número de bits de la trama, `parity = 0`, `data_IN = 0`, `done = 0`.
 2. **¿`CLK_PS2 = 0`?** Espera el flanco de bajada del reloj del teclado.
@@ -125,14 +116,6 @@ Implementa la capa de protocolo: el teclado genera el reloj y el host debe **mue
   <img src="Imagenes/recepcion_2_data_path.svg" alt="Camino de datos de la recepción" width="650">
   <br><em>Figura RX-2. Camino de datos de la recepción.</em>
 </p>
-| Bloque | Tipo | Función | Control / entradas | Salida |
-| :-- | :-- | :-- | :-- | :-- |
-| `data_IN` | Registro de desplazamiento (LSR) | Almacena los bits recibidos | `RST`, `DEC_SH`, `DATA_PS2` | `data_RX[0:7]` |
-| `PARITY` | Acumulador | `parity = parity xor DATA` | `RST`, `DEC_SH`, `DATA_PS2` | paridad acumulada |
-| `COMP_PAR` | Comparador | ¿`PARITY = 1`? (paridad impar) | `PARITY` | `OK_2` |
-| `CONTADOR` | Contador descendente | `BIT_COUNT` se decrementa por bit | `RST`, `DEC_SH` | `BIT_COUNT` |
-| `COMP_BIT` | Comparador | ¿`BIT_COUNT = 0`? | `BIT_COUNT` | `OK_1` |
- 
 ### 6.3 Máquina de estados (RX-3)
  
 <p align="center">
