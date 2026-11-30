@@ -145,5 +145,4 @@ Codificación de estados de la FSM de recepción: `START = 000`, `NEG_CLK = 001`
  
 Simulación: desde `Verilog/Recepcion_verilog/` ejecutar `make sim`.
  
-El flujo principal (FP-1 a FP-3) aún no tiene implementación en RTL.
  
