@@ -123,6 +123,7 @@ Estos diagramas aún no tienen versión final. Se mantienen aquí las versiones 
   <img src="diagramas/Transmision%20teclado.svg" alt="Transmisión host a teclado (versión de trabajo)" width="500">
   <br><em>Figura TX. Transmisión host → teclado (versión de trabajo).</em>
 </p>
+
 ## 8. Trazabilidad diagrama ↔ RTL
  
 La implementación de la recepción está en [`Verilog/Recepcion_verilog/`](Verilog/Recepcion_verilog/).
