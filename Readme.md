@@ -115,7 +115,7 @@ Descripción del algoritmo
 </p>
 
  
-## 7. Transmisión host → teclado e identificación de trama (en elaboración)
+## 7. Transmisión host → teclado (en elaboración)
  
 Estos diagramas aún no tienen versión final. Se mantienen aquí las versiones de trabajo.
  
@@ -123,12 +123,6 @@ Estos diagramas aún no tienen versión final. Se mantienen aquí las versiones 
   <img src="diagramas/Transmision%20teclado.svg" alt="Transmisión host a teclado (versión de trabajo)" width="500">
   <br><em>Figura TX. Transmisión host → teclado (versión de trabajo).</em>
 </p>
-<p align="center">
-  <img src="diagramas/Identificar%20trama.svg" alt="Identificación de trama (versión de trabajo)" width="500">
-  <br><em>Figura ID. Identificación de trama (versión de trabajo).</em>
-</p>
----
- 
 ## 8. Trazabilidad diagrama ↔ RTL
  
 La implementación de la recepción está en [`Verilog/Recepcion_verilog/`](Verilog/Recepcion_verilog/).
