@@ -72,6 +72,7 @@ Descripción del algoritmo
   <img src="Imagenes/2_data_path (1).svg" alt="Camino de datos del flujo principal" width="700">
   <br><em>Figura FP-2. Camino de datos del flujo principal.</em>
 </p>
+
 ### 5.3 Máquina de estados (FP-3)
  
 <p align="center">
