@@ -53,6 +53,10 @@
   <img src="Imagenes/Diagrama-de-bloques_v3.svg" alt="Diagrama de bloques">
 </p>
 
+## 5. Flujo principal del driver
+ 
+Es el nivel superior del periférico. Orquesta la recepción de una trama, comprueba su validez, identifica a qué botón de la consola corresponde y actualiza la salida `out_RX`.
+
 ### 5.1 Diagrama de flujo (FP-1)
  
 <p align="center">
