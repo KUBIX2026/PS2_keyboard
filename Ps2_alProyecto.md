@@ -157,4 +157,3 @@ El receptor PS/2 nos pasa cada byte que llega. El driver debe recordar varias co
 | Iván Felipe Maluche Suárez |
 | Kevin Javier González Luna |
 | Santiago Guillén |
-| Felipe Hortúa |
