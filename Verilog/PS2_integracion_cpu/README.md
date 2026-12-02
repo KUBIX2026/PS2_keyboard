@@ -31,7 +31,8 @@ Guías del proyecto en las que se basa:
 7. [Cómo simular](#7-cómo-simular)
 8. [Software en C](#8-software-en-c)
 9. [Nota sobre `data_ready`](#9-nota-sobre-data_ready)
-10. [Llevarlo a la FPGA](#10-llevarlo-a-la-fpga)
+10. [Prueba en FPGA: CPU → PS/2 → LEDs](#10-prueba-en-fpga-cpu--ps2--leds)
+11. [Notas para síntesis](#11-notas-para-síntesis)
 
 ---
 
@@ -143,10 +144,20 @@ Una escritura (`sw`) sigue el mismo decodificador; la RAM responde con
 | `perip_ps2_TB.v` | Testbench a nivel de **bus** (sin CPU): estimula las líneas PS/2 y verifica las lecturas MMIO (`PS2_BUTTONS`, `PS2_STATUS`). |
 | `SOC_ps2_TB.v` | Testbench de **integración completa**: usa la CPU real; comprueba que la palabra de RAM que el firmware actualiza refleja lo que la CPU leyó del teclado. |
 | `firmware/ps2_test.S` | Firmware de prueba en ensamblador RISC-V (lee botones, guarda en RAM, repite). |
-| `firmware/bram.ld` | Linker script del firmware (coloca `start` en `0x0000`, RAM de 8 KB). |
-| `ps2_registers.h` | Mapa de registros y máscaras para el software en C. |
+| `firmware/bram.ld` | Linker script del firmware ASM (coloca `start` en `0x0000`, RAM de 8 KB). |
+| `ps2_registers.h` | Mapa de registros y máscaras del teclado para el software en C. |
 | `hw_ps2.c` | Controlador C del teclado (leer botones, estado, espera). |
-| `Makefile` | Objetivos de simulación y de compilación del firmware. |
+| **Prueba en FPGA (CPU → PS/2 → LEDs)** | — |
+| `perip_leds.v` | Periférico de salida de 6 LEDs (registro de escritura), base `0x0044`. |
+| `SOC_ps2_leds.v` | SOC con RAM + PS/2 + LEDs; expone `leds[5:0]`. |
+| `top_ps2_cpu_leds.v` | TOP para Tang Nano 9K (`clk27`, `rst_n`, `ps2_clk`, `ps2_dat`, `led_n`). |
+| `tangnano9k.cst` | Restricciones de pines (reloj, reset, LEDs, PS/2). |
+| `firmware/ps2_leds.c` | Firmware en C: lee botones, calcula el patrón de LEDs y lo escribe. |
+| `firmware/start.S` | Arranque mínimo del firmware en C (pila + `call main`). |
+| `firmware/bram_c.ld` | Linker script del firmware en C. |
+| `leds_registers.h` | Mapa de registros y máscaras del periférico de LEDs. |
+| `SOC_ps2_leds_TB.v` | Testbench de la cadena CPU → PS/2 → LEDs. |
+| `Makefile` | Objetivos de simulación, firmware y FPGA. |
 
 Contenido de `ps2_core/` (copias, sin editar):
 
@@ -165,18 +176,20 @@ Contenido de `ps2_core/` (copias, sin editar):
 
 ## 5. Archivos requeridos de `femtoRV/`
 
-La integración necesita **exactamente dos** archivos de `../femtoRV/`, que
-aportan la CPU y la RAM. Se comprobó que ninguno instancia submódulos externos
-(`FemtoRV32` y `bram` son autocontenidos), así que no hace falta nada más.
+La integración necesita **exactamente dos** archivos originados en `femtoRV/`,
+que aportan la CPU y la RAM. Se comprobó que ninguno instancia submódulos
+externos (`FemtoRV32` y `bram` son autocontenidos), así que no hace falta nada
+más. Estos dos archivos se movieron a la **carpeta padre** `../` (es decir,
+`Verilog/`):
 
 | Módulo | Archivo (ruta relativa a esta carpeta) | Para qué |
 |---|---|---|
-| `FemtoRV32` | `../femtoRV/basic/rtl/cores/cpu/femtorv32_quark_V2.v` | Procesador RV32I que ejecuta el firmware. |
-| `bram` | `../femtoRV/basic/rtl/cores/bram/bram.v` | RAM de 2048×32 bits; hace `$readmemh("./firmware.hex")` al inicio. |
+| `FemtoRV32` | `../femtorv32_quark_V2.v` | Procesador RV32I que ejecuta el firmware. |
+| `bram` | `../bram.v` | RAM de 2048×32 bits; hace `$readmemh("./firmware.hex")` al inicio. |
 
-Estos archivos **no se copian ni se modifican**: el `Makefile` los pasa
-directamente a `iverilog`. Si mueves `femtoRV/` de sitio, ajusta la variable
-`FEMTO` del `Makefile`.
+Estos archivos **no se modifican**: el `Makefile` los pasa directamente a
+`iverilog` mediante la variable `FEMTO` (apunta a `..`). Si los mueves de nuevo,
+ajusta `FEMTO`.
 
 > `bram.v` lee `./firmware.hex` desde el directorio donde se ejecuta `vvp`
 > (esta carpeta). Por eso `make soc` genera `firmware.hex` aquí antes de simular.
@@ -312,13 +325,91 @@ aquí se mantiene intacto.
 
 ---
 
-## 10. Llevarlo a la FPGA
+## 10. Prueba en FPGA: CPU → PS/2 → LEDs
 
-Esta carpeta valida la integración en **simulación**. Para síntesis real falta,
-y queda fuera de alcance:
+Esta es la versión "probable en placa" del demo original `fpga_leds_verilog`,
+pero ahora **la CPU participa**: en lugar de cablear `out_RX` del teclado a los
+LEDs por hardware, el **firmware** de la CPU lee los botones del periférico PS/2
+y escribe el patrón de LEDs en un **segundo periférico** de salida. Así, lo que
+ves en los LEDs demuestra que la CPU realmente lee el teclado y actúa.
 
-1. Un módulo `top` que instancie `SOC_ps2` y conecte `clk_ps2`/`data_ps2` a los
-   pines del conector PS/2 (archivo de constraints `.cst`/`.lpf` según la placa).
-2. Ajustar la frecuencia del reloj del sistema a la de la placa (en simulación
-   se usan 100 MHz).
-3. Generar `firmware.hex` con la misma toolchain (§6) y cargarlo en la BRAM.
+### Cadena completa
+
+```
+ teclado PS/2 --HW--> peripheral_ps2 (0x0043) --bus--> CPU femtoRV32
+       CPU: lee botones, calcula patrón (map_buttons_to_leds) ──┐
+                                                                 ▼
+                 peripheral_leds (0x0044) <--bus-- CPU escribe el patrón
+                       │ leds[5:0]
+                       ▼   top_ps2_cpu_leds: led_n = ~leds (activo en bajo)
+                   6 LEDs de la placa
+```
+
+### Nuevo periférico de LEDs (`peripheral_leds`, base `0x0044`)
+
+| Offset | Nombre      | Acceso     | Contenido                 |
+|-------:|-------------|------------|---------------------------|
+| `0x00` | `LEDS_DATA` | Escritura  | `leds[5:0] <= d_in[5:0]`  |
+
+El decodificador del `SOC_ps2_leds.v` queda: `0x0000`=RAM, `0x0043`=PS/2,
+`0x0044`=LEDs.
+
+### Mapeo tecla → LED (igual que el demo original)
+
+El firmware `firmware/ps2_leds.c` usa exactamente el mapeo de `leds_ctrl.v`.
+LED0 = extremo izquierdo … LED5 = extremo derecho.
+
+| LED  | Se enciende con     | LED  | Se enciende con      |
+|------|---------------------|------|----------------------|
+| LED0 | Left  o A           | LED3 | Down                 |
+| LED1 | Right o A           | LED4 | Start  o B           |
+| LED2 | Up                  | LED5 | Select o B           |
+
+### Simular la cadena de LEDs
+
+```bash
+make sim_leds     # compila ps2_leds.c, simula SOC_ps2_leds_TB
+make wave_leds    # formas de onda
+```
+
+Salida esperada:
+
+```
+firmware.hex (ps2_leds) generado con riscv64-elf-gcc
+OK Reset: LEDs apagados: leds=000000
+OK Up -> LED2: leds=000100
+OK A -> LED0+LED1 (con Up): leds=000111
+OK Soltar A -> queda LED2 (Up): leds=000100
+OK B -> LED4+LED5 (con Up): leds=110100
+PASS: integracion CPU + PS/2 + LEDs
+```
+
+### Sintetizar y cargar en el Tang Nano 9K
+
+Mismo flujo que el demo original (OSS CAD Suite: yosys + nextpnr-himbaechel +
+gowin_pack + openFPGALoader):
+
+```bash
+make synth    # genera top_ps2_cpu_leds.fs (incluye el firmware en la BRAM)
+make load     # carga a SRAM (volátil)
+make flash    # graba en la flash (persistente)
+```
+
+Tras cargar, conecta el teclado y pulsa teclas: los LEDs reaccionan igual que en
+el demo original, pero el camino pasa por la CPU. El `TOP` (`top_ps2_cpu_leds`),
+los pines (`tangnano9k.cst`), el reloj (27 MHz) y el reset (S1) son los mismos
+que en `fpga_leds_verilog`.
+
+> `make synth` embebe `firmware.hex` (el de LEDs) en la BRAM vía
+> `$readmemh`. El `Makefile` lo regenera antes de sintetizar.
+
+---
+
+## 11. Notas para síntesis
+
+- La CPU (`FemtoRV32`) y la RAM (`bram`) se sintetizan desde los mismos dos
+  archivos de la carpeta padre (§5); no se modifican.
+- En simulación el reloj es de 100 MHz; en la placa es el de 27 MHz del
+  Tang Nano 9K (lo fija el `.cst` y `nextpnr --freq 27`).
+- Si usas otra placa, ajusta `DEVICE`/`FAMILY`/`CST` en el `Makefile` y los
+  pines del `.cst`. Las líneas PS/2 son open-drain con pull-up a 3.3 V.
