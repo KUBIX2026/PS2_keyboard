@@ -22,19 +22,7 @@
   <img src="Imagenes/A%20-%20cn.svg" alt="Diagrama de caja negra">
 </p>
 
-## Flujo principal
-
-<p align="center">
-  <img src="diagramas/PS2%20flujo.drawio.svg" alt="Flujo principal">
-</p>
-
-## Recepción del teclado
-
-<p align="center">
-  <img src="diagramas/ps2-Recepcion.svg" alt="Recepción del teclado">
-</p>
-
-## Transmisión al teclado
+## Transmision (en caso de quedarse)
 
 <p align="center">
   <img src="diagramas/Transmision%20teclado.svg" alt="Transmisión al teclado">
