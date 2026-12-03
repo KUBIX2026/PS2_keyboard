@@ -6,17 +6,6 @@ direcciones de memoria. Leer la dirección `0x0043_0000` devuelve el estado de
 los botones. Toda la integración consiste en darle a ese registro una dirección
 y conectarlo al bus de la CPU.
 
-Guías del proyecto en las que se basa:
-
-- `../flujo_sw_hw.html` — flujo software → hardware (C/ASM → `.hex` → RAM).
-- `../periferico_mapeado.html` — periférico mapeado en memoria (bus, decodificador, MUX).
-- `../plantilla_periferico/` — plantilla de envoltorio MMIO (`perip_test.v`, `hwmath.c`).
-- `../femtoRV/.../AGREGAR_PERIFERICO_A_LIBFEMTORV.md` — procedimiento de referencia.
-
-> **Qué NO se toca:** nada dentro de `../femtoRV/`. La CPU (`FemtoRV32`) y la
-> RAM (`bram`) se **referencian por nombre** y sus archivos se pasan al
-> simulador tal cual, como fuentes de solo lectura (ver §5 y el `Makefile`).
-> Todo lo demás es nuevo y vive en esta carpeta.
 
 ---
 
@@ -36,17 +25,15 @@ Guías del proyecto en las que se basa:
 
 ---
 
-## 1. Qué es el periférico
+## 1. Porque solo lecutra en el periférico
 
-El teclado PS/2 es, para la CPU, un periférico de **solo lectura**. El núcleo
+El teclado PS/2 es para la CPU un periférico de **solo lectura**. El núcleo
 `PS2_FLUJO` (ya existente en el proyecto) recibe las dos líneas físicas del
 conector PS/2 — `clk_ps2` y `data_ps2` —, decodifica la trama serie PS/2,
 identifica el scancode de la tecla y mantiene un **registro de 8 botones estilo
 mando NES** llamado `out_RX`.
 
-A diferencia de los periféricos aritméticos del proyecto (mult, div, sqrt),
-aquí **no hay operandos de escritura ni pulso `init`**: el hardware procesa el
-teclado por su cuenta y la CPU solamente lee el estado cuando quiere.
+La CPU solamente lee el estado cuando quiere.
 
 ### Mapa de botones (`out_RX[7:0]`)
 
@@ -174,14 +161,13 @@ Contenido de `ps2_core/` (copias, sin editar):
 
 ---
 
-## 5. Archivos requeridos de `femtoRV/`
+## 5. Archivos utilizado del respositorio digital UN 
+
 
 La integración necesita **exactamente dos** archivos originados en `femtoRV/`,
 que aportan la CPU y la RAM. Se comprobó que ninguno instancia submódulos
 externos (`FemtoRV32` y `bram` son autocontenidos), así que no hace falta nada
-más. Estos dos archivos se movieron a la **carpeta padre** `../` (es decir,
-`Verilog/`):
-
+más.
 | Módulo | Archivo (ruta relativa a esta carpeta) | Para qué |
 |---|---|---|
 | `FemtoRV32` | `../femtorv32_quark_V2.v` | Procesador RV32I que ejecuta el firmware. |
@@ -198,7 +184,7 @@ ajusta `FEMTO`.
 
 ## 6. Toolchain y cómo se genera el firmware
 
-El firmware ya **no** usa un script en Python. Se compila con una **toolchain
+Se compila con una **toolchain
 RISC-V** (gcc + binutils) y se convierte a `firmware.hex` con `objcopy` + `od`:
 
 ```
@@ -220,14 +206,7 @@ Cualquiera de estas sirve; el `Makefile` autodetecta el prefijo (`riscv64-elf-`,
 `riscv64-unknown-elf-`, `riscv32-unknown-elf-`, `riscv-none-elf-`,
 `riscv64-linux-gnu-`). En esta máquina ya está `riscv64-elf-gcc`.
 
-| Sistema | Instalación | Prefijo que queda |
-|---|---|---|
-| Arch / Manjaro | `sudo pacman -S riscv64-elf-gcc riscv64-elf-binutils` | `riscv64-elf-` |
-| Debian / Ubuntu | `sudo apt install gcc-riscv64-unknown-elf` | `riscv64-unknown-elf-` |
-| Debian / Ubuntu (alt.) | `sudo apt install gcc-riscv64-linux-gnu` | `riscv64-linux-gnu-` |
-| macOS (Homebrew) | `brew tap riscv-software-src/riscv && brew install riscv-tools` | `riscv64-unknown-elf-` |
-| Multiplataforma | [xPack GNU RISC-V Embedded GCC](https://xpack.github.io/dev-tools/riscv-none-elf-gcc/) | `riscv-none-elf-` |
-
+|
 **Recomendación:** la toolchain *bare-metal* `riscv64-unknown-elf-` (newlib) es
 la estándar para este tipo de firmware. Genera código RV32I con
 `-march=rv32i -mabi=ilp32`. Si tu distro solo trae `riscv64-linux-gnu-`,
@@ -384,24 +363,85 @@ OK B -> LED4+LED5 (con Up): leds=110100
 PASS: integracion CPU + PS/2 + LEDs
 ```
 
-### Sintetizar y cargar en el Tang Nano 9K
+### Sintetizar y cargar en el Tang Nano 9K (paso a paso)
 
-Mismo flujo que el demo original (OSS CAD Suite: yosys + nextpnr-himbaechel +
-gowin_pack + openFPGALoader):
+El flujo es el mismo que el demo original y usa la **OSS CAD Suite** (yosys +
+nextpnr-himbaechel + gowin_pack) más **openFPGALoader** para la carga. El
+programa de los LEDs (`firmware/ps2_leds.c`) queda embebido dentro del bitstream:
+`make synth` lo compila a `firmware.hex` y `bram.v` lo carga con `$readmemh`, así
+que **no hay que programar la memoria por separado**.
+
+**Requisitos (una sola vez):**
+
+- OSS CAD Suite instalada y activada en la terminal. En este proyecto se activa con:
+
+  ```bash
+  source digital-logic-design activate
+  ```
+
+  Debe dejar en el `PATH`: `yosys`, `nextpnr-himbaechel`, `gowin_pack` y
+  `openFPGALoader`. Compruébalo con `command -v yosys openFPGALoader`.
+- Toolchain RISC-V (§6) para compilar el firmware.
+- En Linux, permisos de USB para la placa (si `openFPGALoader` da error de
+  permisos, añade las reglas udev de Sipeed o ejecútalo con `sudo`).
+
+**Conexiones antes de cargar:**
+
+1. Conecta el Tang Nano 9K por USB-C al PC.
+2. Cablea el teclado PS/2 a los pines definidos en `tangnano9k.cst`:
+   `ps2_clk` → pin 25, `ps2_dat` → pin 26, más `GND` y alimentación del teclado.
+   Ajusta esos pines si tu cableado difiere.
+
+**Paso 1 — generar el bitstream:**
 
 ```bash
-make synth    # genera top_ps2_cpu_leds.fs (incluye el firmware en la BRAM)
-make load     # carga a SRAM (volátil)
-make flash    # graba en la flash (persistente)
+make synth
 ```
 
-Tras cargar, conecta el teclado y pulsa teclas: los LEDs reaccionan igual que en
-el demo original, pero el camino pasa por la CPU. El `TOP` (`top_ps2_cpu_leds`),
-los pines (`tangnano9k.cst`), el reloj (27 MHz) y el reset (S1) son los mismos
-que en `fpga_leds_verilog`.
+Esto hace, en orden: compila `ps2_leds.c` → `firmware.hex`; `yosys` sintetiza
+`top_ps2_cpu_leds`; `nextpnr-himbaechel` hace place & route a 27 MHz con
+`tangnano9k.cst`; `gowin_pack` genera **`top_ps2_cpu_leds.fs`** (el bitstream).
 
-> `make synth` embebe `firmware.hex` (el de LEDs) en la BRAM vía
-> `$readmemh`. El `Makefile` lo regenera antes de sintetizar.
+**Paso 2 — cargar en la placa. Elige una opción:**
+
+```bash
+make load     # carga a la SRAM de la FPGA: rápido, pero se BORRA al apagar
+```
+
+o, para que el programa quede grabado de forma permanente:
+
+```bash
+make flash    # graba en la flash: persiste tras apagar/reiniciar la placa
+```
+
+Usa `make load` para probar/iterar (vuelve a cargarse cada vez que enciendes) y
+`make flash` cuando quieras dejarlo fijo en la placa.
+
+**Paso 3 — probar:**
+
+Pulsa el botón de reset **S1** una vez para arrancar la CPU. Luego presiona
+teclas en el teclado PS/2; los LEDs reaccionan según el mapeo de §10 (p. ej.
+`A` enciende LED0 y LED1; soltar la tecla los apaga). A diferencia del demo
+original, el camino pasa por la CPU: teclado → periférico PS/2 → firmware →
+periférico de LEDs.
+
+**Recargar tras cambiar el firmware o el RTL:**
+
+```bash
+make clean && make synth && make load
+```
+
+`make clean` borra el `firmware.hex` y los artefactos; `make synth` los
+regenera con tus cambios.
+
+**Si algo no funciona:**
+
+| Síntoma | Posible causa / revisión |
+|---|---|
+| `make synth` no encuentra `yosys`/`nextpnr`/`gowin_pack` | No activaste la OSS CAD Suite (`source digital-logic-design activate`). |
+| `make load`/`make flash` da error de USB | Permisos udev o placa no detectada; prueba `openFPGALoader --detect`. |
+| Los LEDs no responden a las teclas | Revisa el cableado y los pines PS/2 en `tangnano9k.cst`; pulsa S1 para resetear; confirma que el teclado recibe alimentación. |
+| Tras apagar, el diseño desaparece | Usaste `make load` (SRAM, volátil); usa `make flash` para que persista. |
 
 ---
 
