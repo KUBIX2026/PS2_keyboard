@@ -1,5 +1,5 @@
 #============================================================================
-# Makefile : PS/2 -> RX_PS2 (con watchdog de timeout) -> LEDs (Tang Nano 9K)
+# Makefile : PS/2 -> PS2_FLUJO (flujo completo) -> LEDs (Tang Nano 9K)
 #
 #   make sim    -> compila y simula el TOP con su testbench (iverilog + vvp)
 #   make wave   -> abre las ondas en gtkwave
@@ -7,8 +7,9 @@
 #   make load   -> carga el bitstream a la placa (SRAM) con openFPGALoader
 #   make flash  -> graba el bitstream a la flash de la placa
 #
-# Este demo depende SOLO de Recepcion_verilog (RX_PS2 y sus submodulos).
-# No usa PS2_flujo ni ningun otro modulo externo.
+# Este demo pasa el byte del teclado por TODO el flujo PS/2:
+#   RX_PS2 (recepcion + watchdog) -> ID_trama -> SALIDA_NES (inline en el
+#   datapath del flujo). Los LEDs muestran el byte de botones NES (out_RX).
 #
 # Requiere la OSS CAD Suite:  source digital-logic-design activate
 #============================================================================
@@ -17,10 +18,14 @@ DEVICE   = GW1NR-LV9QN88PC6/I5
 FAMILY   = GW1N-9C
 CST      = tangnano9k.cst
 
-# Fuentes RTL: el demo y, de Recepcion_verilog, el receptor con watchdog.
+# Fuentes RTL: el demo (top + leds_ctrl locales) y el flujo PS/2 completo.
 RX_DIR   = ../Recepcion_verilog
-SRCS     = $(TOP).v leds_timeout_ctrl.v \
-           $(RX_DIR)/RX_PS2.v $(RX_DIR)/controlRX_PS2.v $(RX_DIR)/datapathRX_PS2.v
+ID_DIR   = ../IdentificarTrama_verilog
+PS2_DIR  = ../PS2_flujo_verilog
+SRCS     = $(TOP).v leds_ctrl.v \
+           $(RX_DIR)/RX_PS2.v $(RX_DIR)/controlRX_PS2.v $(RX_DIR)/datapathRX_PS2.v \
+           $(ID_DIR)/ID_trama.v \
+           $(PS2_DIR)/PS2_FLUJO.v $(PS2_DIR)/controlPS2_FLUJO.v $(PS2_DIR)/datapathPS2_FLUJO.v
 
 .PHONY: sim wave synth load flash clean
 

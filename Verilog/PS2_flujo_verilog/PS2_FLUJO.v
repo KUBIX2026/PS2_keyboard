@@ -21,9 +21,10 @@ module PS2_FLUJO(
   wire rx_done;
   wire comp_err;
   wire is_f0;
+  wire is_e0;
   wire idx_valid;
   wire valid_i;
-  wire comp_done;
+  wire rx_complete;   // "done" del sistema: recepcion completa
   wire load_rx;
   wire load_i;
   wire salida_start;
@@ -32,7 +33,8 @@ module PS2_FLUJO(
 
   controlPS2_FLUJO u_control(
     .clk(clk), .rst(rst), .rx_done(rx_done), .comp_err(comp_err),
-    .is_f0(is_f0), .idx_valid(idx_valid), .valid_i(valid_i), .comp_done(comp_done),
+    .is_f0(is_f0), .is_e0(is_e0), .idx_valid(idx_valid), .valid_i(valid_i),
+    .rx_complete(rx_complete),
     .rst_dp(rst_dp), .load_rx(load_rx), .load_i(load_i),
     .salida_start(salida_start), .count_done(count_done), .clear_done(clear_done)
   );
@@ -41,8 +43,9 @@ module PS2_FLUJO(
     .clk(clk), .rst(rst_dp), .data_ps2(data_ps2), .clk_ps2(clk_ps2),
     .load_rx(load_rx), .load_i(load_i), .salida_start(salida_start),
     .count_done(count_done), .clear_done(clear_done),
-    .rx_done(rx_done), .comp_err(comp_err), .is_f0(is_f0), .idx_valid(idx_valid),
-    .valid_i(valid_i), .comp_done(comp_done), .out_RX(out_RX)
+    .rx_done(rx_done), .comp_err(comp_err), .is_f0(is_f0), .is_e0(is_e0),
+    .idx_valid(idx_valid),
+    .valid_i(valid_i), .rx_complete(rx_complete), .out_RX(out_RX)
   );
 
 endmodule

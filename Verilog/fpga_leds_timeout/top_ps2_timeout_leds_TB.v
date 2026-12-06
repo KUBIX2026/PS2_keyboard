@@ -1,12 +1,21 @@
 `timescale 1ns / 1ps
 
 //============================================================================
-// Testbench de top_ps2_timeout_leds: valida el demo que prueba RX_PS2 con su
-// watchdog. Comprueba:
-//   1. Recepcion correcta -> LEDs muestran los 6 bits bajos del byte.
-//   2. Paridad invalida    -> LEDs = 111111 (error).
-//   3. Timeout a mitad de trama -> LEDs = 111111 (aborto del watchdog),
-//      y recuperacion con una trama valida posterior.
+// Testbench de top_ps2_timeout_leds: valida el demo que pasa el byte del
+// teclado por el FLUJO PS/2 COMPLETO (PS2_FLUJO) hasta los LEDs.
+//
+// Mapeo de botones NES a LEDs (leds_ctrl):
+//   0=A, 1=B, 2=Select, 3=Start, 4=Up, 5=Down, 6=Left, 7=Right.
+//   A -> LED0+LED1 (dos de la izquierda), B -> LED4+LED5 (dos de la derecha).
+//   LED2=Up, LED3=Down, LED4=Start|B, LED5=Select|B, LED0=Left|A, LED1=Right|A.
+//
+// Comprueba:
+//   1. Cada boton enciende su(s) LED(s) al presionar (make) y los apaga al
+//      soltar (break 0xF0).
+//   2. A y B encienden los dos LEDs de cada extremo.
+//   3. Paridad invalida: el flujo descarta el byte, los LEDs no cambian.
+//   4. Timeout (teclado detenido a mitad de trama): el watchdog de RX_PS2
+//      aborta; el flujo lo trata como error y los LEDs NO cambian.
 //============================================================================
 module top_ps2_timeout_leds_TB;
 
@@ -67,10 +76,28 @@ module top_ps2_timeout_leds_TB;
 
   task verificar_leds;
     input [5:0] leds;
-    input [8*32-1:0] caso;
+    input [8*40-1:0] caso;
     begin
       if (led_n !== ~leds)
         $fatal(1, "%0s: esperado LED=%06b, recibido LED=%06b", caso, leds, ~led_n);
+      else
+        $display("[%0t] OK: %0s (LED=%06b)", $time, caso, ~led_n);
+    end
+  endtask
+
+  // Presiona y suelta una tecla, verificando LEDs en make y break.
+  task probar_boton;
+    input [7:0] codigo;
+    input [5:0] leds_make;
+    input [8*40-1:0] nombre;
+    begin
+      enviar_byte(codigo, 1'b0);
+      repeat (40) @(negedge clk27);
+      verificar_leds(leds_make, nombre);
+      enviar_byte(8'hF0, 1'b0);
+      enviar_byte(codigo, 1'b0);
+      repeat (40) @(negedge clk27);
+      verificar_leds(6'b000000, nombre);   // tras soltar, LEDs apagados
     end
   endtask
 
@@ -83,35 +110,47 @@ module top_ps2_timeout_leds_TB;
     repeat (20) @(negedge clk27);
     verificar_leds(6'b000000, "Reset");
 
-    // 1) Recepcion correcta: 0x5A -> LEDs = 5A[5:0] = 011010
-    enviar_byte(8'h5A, 1'b0);
+    // 1) Cada boton del mando NES enciende su(s) LED(s).
+    probar_boton(8'h3B, 6'b000011, "A (LED0+LED1, izquierda)");
+    probar_boton(8'h42, 6'b110000, "B (LED4+LED5, derecha)");
+    probar_boton(8'h29, 6'b100000, "Select (LED5)");
+    probar_boton(8'h5A, 6'b010000, "Start (LED4)");
+    probar_boton(8'h1D, 6'b000100, "Up (LED2)");
+    probar_boton(8'h1B, 6'b001000, "Down (LED3)");
+    probar_boton(8'h1C, 6'b000001, "Left (LED0)");
+    probar_boton(8'h23, 6'b000010, "Right (LED1)");
+
+    // 2) Dos botones a la vez: Up + Down -> LED2 y LED3.
+    enviar_byte(8'h1D, 1'b0);
+    enviar_byte(8'h1B, 1'b0);
     repeat (40) @(negedge clk27);
-    verificar_leds(6'b011010, "Byte 0x5A correcto");
-
-    // 2) Paridad invalida: LEDs = 111111 (error)
-    enviar_byte(8'h3C, 1'b1);
+    verificar_leds(6'b001100, "Up+Down simultaneos");
+    enviar_byte(8'hF0, 1'b0); enviar_byte(8'h1D, 1'b0);
+    enviar_byte(8'hF0, 1'b0); enviar_byte(8'h1B, 1'b0);
     repeat (40) @(negedge clk27);
-    verificar_leds(6'b111111, "Paridad invalida");
+    verificar_leds(6'b000000, "Up+Down soltados");
 
-    // 3) Timeout: envia medio frame y detiene el teclado (falla de envio).
-    enviar_parcial(8'h5A, 5);
-    // Espera al pulso de aborto del watchdog (T_COUNT = 14*AV = 31500 ciclos).
-    // Sincronizarse con 'done' es mas robusto que contar ciclos fijos.
-    @(posedge uut.u_rx.done);
-    repeat (2) @(negedge clk27);
-    verificar_leds(6'b111111, "Timeout: watchdog abortó");
-
-    // Recuperacion: una trama valida vuelve a mostrar el byte.
-    enviar_byte(8'h29, 1'b0);   // 0x29 -> 29[5:0] = 101001
+    // 3) Paridad invalida: el flujo descarta el byte, LEDs no cambian.
+    enviar_byte(8'h3B, 1'b0);             // A presionado (000011)
     repeat (40) @(negedge clk27);
-    verificar_leds(6'b101001, "Recepción válida tras timeout");
+    enviar_byte(8'h42, 1'b1);             // B con paridad mala -> descartado
+    repeat (40) @(negedge clk27);
+    verificar_leds(6'b000011, "Paridad invalida: A sigue, B no se activa");
 
-    $display("PASS: demo de timeout (RX_PS2 + watchdog) sobre LEDs");
+    // 4) Timeout: teclado detenido a mitad de trama. El watchdog de RX_PS2
+    //    aborta; el flujo lo trata como error y los LEDs NO cambian.
+    enviar_parcial(8'h42, 5);             // media trama de B y se detiene
+    wait (uut.u_ps2_flujo.u_datapath.u_rx.error &&
+          uut.u_ps2_flujo.u_datapath.rx_done);
+    repeat (300) @(negedge clk27);
+    verificar_leds(6'b000011, "Timeout: A sigue, B no se activa");
+
+    $display("PASS: flujo PS/2 completo -> LEDs NES (make/break, errores, timeout)");
     $finish;
   end
 
   initial begin
-    #3000000;
+    #4000000;
     $fatal(1, "Tiempo de simulación agotado");
   end
 

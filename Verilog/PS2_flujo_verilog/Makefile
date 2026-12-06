@@ -18,13 +18,13 @@ TOP    = PS2_FLUJO
 
 RX_DIR  = ../Recepcion_verilog
 ID_DIR  = ../IdentificarTrama_verilog
-NES_DIR = ../salida_nes_verilog
 FPGA_DIR = ../fpga_leds_verilog
 
-# Fuentes del flujo PS/2 (modulos reutilizados de otras carpetas)
+# Fuentes del flujo PS/2. SALIDA_NES esta inline en datapathPS2_FLUJO.v
+# (no se usa la carpeta salida_nes_verilog).
 SRCS = $(TOP).v controlPS2_FLUJO.v datapathPS2_FLUJO.v \
        $(RX_DIR)/RX_PS2.v $(RX_DIR)/controlRX_PS2.v $(RX_DIR)/datapathRX_PS2.v \
-       $(ID_DIR)/ID_trama.v $(NES_DIR)/salida_nes.v
+       $(ID_DIR)/ID_trama.v
 
 # Fuentes y restricciones para la FPGA (wrapper cargable a la placa)
 FPGA_TOP  = top_ps2_leds
@@ -33,11 +33,16 @@ FAMILY    = GW1N-9C
 CST       = $(FPGA_DIR)/tangnano9k.cst
 FPGA_SRCS = $(FPGA_DIR)/top_ps2_leds.v $(FPGA_DIR)/leds_ctrl.v $(SRCS)
 
-.PHONY: sim wave synth load flash clean
+.PHONY: sim sim_timeout wave synth load flash clean
 
 #--------------------------- Simulacion ------------------------------------
 sim:
 	iverilog -g2012 -s $(TOP)_TB -o a.out $(TOP)_TB.v $(SRCS)
+	vvp a.out
+
+# Verifica el watchdog de timeout a nivel del flujo general
+sim_timeout:
+	iverilog -g2012 -s $(TOP)_TIMEOUT_TB -o a.out $(TOP)_TIMEOUT_TB.v $(SRCS)
 	vvp a.out
 
 wave:
