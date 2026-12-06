@@ -7,6 +7,13 @@ sim:
 	iverilog  -DBENCH $(TARGET)_TB.v $(OBJS)
 	vvp a.out
 	gtkwave $(TARGET)_TB.vcd
+
+# Verifica el watchdog de TIMEOUT (aborto de trama incompleta)
+sim_timeout:
+	rm -f a.out $(TARGET)_TIMEOUT_TB.vcd
+	iverilog -DBENCH -s $(TARGET)_TIMEOUT_TB $(TARGET)_TIMEOUT_TB.v $(OBJS)
+	vvp a.out
+	gtkwave $(TARGET)_TIMEOUT_TB.vcd
 sim_post_syn:
 	yosys -v3 -l synth.log -p 'synth_ecp5 -top $(TARGET) -json $(TARGET).json; write_verilog -attr2comment $(TARGET)_synth.v' $(OBJS)
 	iverilog  -I ./lattice_sim  $(TARGET)_TB.v $(TARGET)_synth.v $(ICE40_SIM_CELLS) 
