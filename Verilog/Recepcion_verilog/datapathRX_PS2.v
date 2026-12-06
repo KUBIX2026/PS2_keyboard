@@ -45,12 +45,16 @@ module datapathRX_PS2( clk , rst , rst_dp , dec_sh , state , data_ps2 ,
  //   AV      = f_fpga / f_ps2 : relacion de frecuencias.
  //             f_fpga = 27 MHz (Tang Nano 9K), f_ps2 = 12 kHz (estandar).
  //             AV = 27_000_000 / 12_000 = 2250 (redondeado, sin decimales).
- //   T_COUNT = 12 * AV : presupuesto de ciclos de FPGA por bit PS/2.
- // Para otra frecuencia de reloj o de PS/2, cambie AV aqui.
+ //   T_COUNT = 14 * AV : presupuesto de ciclos de FPGA para la TRAMA completa.
+ //             Una trama son 11 bits (~11*AV); el factor 14 deja ~3 bits de
+ //             margen para teclados mas lentos y la latencia de la FSM, de
+ //             modo que una trama valida nunca se aborte por error.
+ // Para otra frecuencia de reloj o de PS/2, cambie AV (y el factor si varia
+ // el peor caso de velocidad del teclado).
  //--------------------------------------------------------------------------
  localparam integer AV      = 2250;        // <-- alterar si cambia el reloj
- localparam integer T_COUNT = 12 * AV;     // = 27000
- localparam integer TW      = 15;          // ancho: 27000 cabe en 15 bits
+ localparam integer T_COUNT = 14 * AV;     // = 31500
+ localparam integer TW      = 15;          // ancho: 31500 cabe en 15 bits
 
  // Estados (deben coincidir con controlRX_PS2).
  localparam COMP_PAR = 3'b101;

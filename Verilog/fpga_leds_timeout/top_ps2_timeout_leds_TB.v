@@ -93,10 +93,12 @@ module top_ps2_timeout_leds_TB;
     repeat (40) @(negedge clk27);
     verificar_leds(6'b111111, "Paridad invalida");
 
-    // 3) Timeout: envia medio frame y detiene el teclado.
+    // 3) Timeout: envia medio frame y detiene el teclado (falla de envio).
     enviar_parcial(8'h5A, 5);
-    // Espera a que expire el watchdog (T_COUNT=27000 ciclos).
-    repeat (27200) @(negedge clk27);
+    // Espera al pulso de aborto del watchdog (T_COUNT = 14*AV = 31500 ciclos).
+    // Sincronizarse con 'done' es mas robusto que contar ciclos fijos.
+    @(posedge uut.u_rx.done);
+    repeat (2) @(negedge clk27);
     verificar_leds(6'b111111, "Timeout: watchdog abortó");
 
     // Recuperacion: una trama valida vuelve a mostrar el byte.
@@ -109,7 +111,7 @@ module top_ps2_timeout_leds_TB;
   end
 
   initial begin
-    #2000000;
+    #3000000;
     $fatal(1, "Tiempo de simulación agotado");
   end
 
