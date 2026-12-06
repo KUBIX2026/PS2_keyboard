@@ -1,0 +1,28 @@
+// ============================================================================
+// Restricciones de pines para Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5)
+// Formato CST para el wrapper top_ps2_flujo.
+//
+// Expone los 8 bits de out_RX: los 6 LEDs integrados (bits 0..5) y dos
+// pines del header (bits 6 Left y 7 Right).
+// ============================================================================
+
+// --- Reloj de 27 MHz ---
+IO_LOC  "clk27" 52;
+IO_PORT "clk27" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// --- Boton de reset (S1), activo en bajo ---
+IO_LOC  "rst_n" 4;
+IO_PORT "rst_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+// --- 2 pines del header, activos en alto -> out_RX[7:6] (Left, Right) ---
+// Pines de ejemplo del header de 3.3V; ajusta a tu cableado real.
+IO_LOC  "btn_hi[0]" 27;
+IO_LOC  "btn_hi[1]" 28;
+IO_PORT "btn_hi[0]" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "btn_hi[1]" IO_TYPE=LVCMOS33 DRIVE=8;
+
+// --- Lineas del teclado PS/2 (entradas con pull-up) ---
+IO_LOC  "ps2_clk" 25;
+IO_PORT "ps2_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "ps2_dat" 26;
+IO_PORT "ps2_dat" IO_TYPE=LVCMOS33 PULL_MODE=UP;

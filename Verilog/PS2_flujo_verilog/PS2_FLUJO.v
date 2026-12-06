@@ -14,7 +14,8 @@ module PS2_FLUJO(
   input        data_ps2,
   input        clk_ps2,
 
-  output [7:0] out_RX
+  output [7:0] out_RX,
+  output count_done
 );
 
   wire rst_dp;
@@ -27,7 +28,6 @@ module PS2_FLUJO(
   wire load_rx;
   wire load_i;
   wire salida_start;
-  wire count_done;
   wire clear_done;
 
   controlPS2_FLUJO u_control(

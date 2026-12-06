@@ -9,8 +9,9 @@
 #
 # PS2_FLUJO tiene puertos genericos (clk, rst, data_ps2, clk_ps2, out_RX) que
 # no mapean a pines fisicos. Para cargarlo a la Tang Nano 9K se sintetiza el
-# wrapper top_ps2_leds, que conecta el flujo al reloj de 27 MHz, al boton de
-# reset, a las lineas PS/2 y muestra out_RX en los LEDs de la placa.
+# wrapper top_ps2_flujo, que conecta el flujo al reloj de 27 MHz, al boton de
+# reset y a las lineas PS/2, y expone los 8 bits de out_RX (6 LEDs + 2 pines
+# del header). Los pines estan en tangnano9k.cst.
 #
 # Requiere la OSS CAD Suite:  source digital-logic-design activate
 #============================================================================
@@ -19,7 +20,6 @@ TOP    = PS2_FLUJO
 RX_DIR  = ../Recepcion_verilog
 ID_DIR  = ../IdentificarTrama_verilog
 NES_DIR = ../salida_nes_verilog
-FPGA_DIR = ../fpga_leds_verilog
 
 # Fuentes del flujo PS/2 (modulos reutilizados de otras carpetas)
 SRCS = $(TOP).v controlPS2_FLUJO.v datapathPS2_FLUJO.v \
@@ -27,11 +27,11 @@ SRCS = $(TOP).v controlPS2_FLUJO.v datapathPS2_FLUJO.v \
        $(ID_DIR)/ID_trama.v $(NES_DIR)/salida_nes.v
 
 # Fuentes y restricciones para la FPGA (wrapper cargable a la placa)
-FPGA_TOP  = top_ps2_leds
+FPGA_TOP  = top_ps2_flujo
 DEVICE    = GW1NR-LV9QN88PC6/I5
 FAMILY    = GW1N-9C
-CST       = $(FPGA_DIR)/tangnano9k.cst
-FPGA_SRCS = $(FPGA_DIR)/top_ps2_leds.v $(FPGA_DIR)/leds_ctrl.v $(SRCS)
+CST       = tangnano9k.cst
+FPGA_SRCS = $(FPGA_TOP).v $(SRCS)
 
 .PHONY: sim wave synth load flash clean
 
