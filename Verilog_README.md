@@ -33,7 +33,7 @@ El teclado envía cada tecla como una o varias tramas serie de 11 bits por las l
 5. **Avisa al procesador** con una señal de interrupción de 30 ciclos cuando cambia el estado.
 6. **Se protege** de tramas incompletas con un temporizador de vigilancia (*watchdog*) que aborta la recepción si el teclado deja de transmitir a mitad de trama.
 
-**Mapa de botones** (índice de bit en `out_RX`) y teclas asignadas, según `ID_trama.v` y los diagramas de controles ([`../Imagenes/Controles.svg`](../Imagenes/Controles.svg) y [`../Imagenes/Controles_padNumerico.svg`](../Imagenes/Controles_padNumerico.svg)):
+**Mapa de botones** (índice de bit en `out_RX`) y teclas asignadas, según `ID_trama.v` y los diagramas de controles ([`/Imagenes/Controles.svg`](/Imagenes/Controles.svg) y [`/Imagenes/Controles_padNumerico.svg`](/Imagenes/Controles_padNumerico.svg)):
 
 | Bit | Botón | Teclas (set 2) |
 | :-: | :-- | :-- |
