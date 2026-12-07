@@ -17,8 +17,7 @@ Este directorio contiene la implementación en hardware del periférico de **tec
 8. [Verificación](#8-verificación)
 9. [Cómo simular y sintetizar](#9-cómo-simular-y-sintetizar)
 10. [Trazabilidad diagrama ↔ RTL](#10-trazabilidad-diagrama--rtl)
-11. [Estado, limitaciones y pendientes](#11-estado-limitaciones-y-pendientes)
-12. [Créditos](#12-créditos)
+11. [Créditos](#12-créditos)
 
 ---
 
@@ -370,7 +369,7 @@ Los diagramas del repositorio (flujo, camino de datos y FSM de cada subsistema) 
 
 ---
 
-## 12. Créditos
+## 11. Créditos
 
 - El SoC base, el CPU FemtoRV32 y el material de plantilla provienen del repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN), propiedad de [@cicamargo](https://github.com/cicamargoba).
 - `ps2.v` es el controlador PS/2 de referencia del proyecto Milkymist (© Takeshi Matsuya, © Sebastien Bourdeauducq, GPL v3). Se incluye como referencia y no forma parte del flujo.
