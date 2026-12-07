@@ -24,7 +24,7 @@ Este directorio contiene la implementación en hardware del periférico de **tec
 
 ## 1. Qué hace el periférico
 
-El teclado envía cada tecla como una o varias tramas serie de 11 bits por las líneas `CLK_PS2` y `DATA_PS2` (ver [`../Protocolo_PS2.md`](../Protocolo_PS2.md)). El periférico:
+El teclado envía cada tecla como una o varias tramas serie de 11 bits por las líneas `CLK_PS2` y `DATA_PS2` (ver [`/Protocolo_PS2.md`](/Protocolo_PS2.md)). El periférico:
 
 1. **Sincroniza y filtra** las líneas del bus, que son asíncronas respecto al reloj de la FPGA (27 MHz) frecuencia que se pudo confirmar en un datasheet y de nuevo al presentarse una serie de errores en las pruebas que se realizaron en el espacio designado en clase.
 2. **Recibe** cada trama: desplaza los bits, acumula la paridad y comprueba que sea impar.
