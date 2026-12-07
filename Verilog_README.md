@@ -109,7 +109,7 @@ Sobre `PS2_FLUJO` se agrega, para el SoC, el envoltorio `peripheral_ps2`, que lo
 
 ### 3.2 Integración en el SoC (`Verilog/FemtoRV32_PS2/`)
 
-Paquete autocontenido, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN), con las dependencias necesarias para la Tang Nano 9K. Ver también [`FemtoRV32_PS2/LEEME.md`](FemtoRV32_PS2/LEEME.md).
+Paquete autocontenido, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN), con las dependencias necesarias para la Tang Nano 9K.
 
 | Ruta (relativa a `digital_UN/basic_circuits/test_peripherals/`) | Descripción |
 | :-- | :-- |
@@ -366,7 +366,7 @@ El bitstream ya construido está en `FemtoRV32_PS2/resultados/soc_ps2_tang_nano_
 | Control del flujo (FSM de `flujo_ps2.png`) | `controlPS2_FLUJO.v` |
 | Salida hacia el procesador | `perip_ps2.v` (registros e IRQ) y `peripheral_registers.h` (mapa) |
 
-Los diagramas del repositorio (flujo, camino de datos y FSM de cada subsistema) se explican en [`../Readme.md`](../Readme.md).
+Los diagramas del repositorio (flujo, camino de datos y FSM de cada subsistema) se explican en [`/Readme.md`](/Readme.md).
 
 ---
 
@@ -374,7 +374,7 @@ Los diagramas del repositorio (flujo, camino de datos y FSM de cada subsistema) 
 
 - El SoC base, el CPU FemtoRV32 y el material de plantilla provienen del repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN), propiedad de [@cicamargo](https://github.com/cicamargoba).
 - `ps2.v` es el controlador PS/2 de referencia del proyecto Milkymist (© Takeshi Matsuya, © Sebastien Bourdeauducq, GPL v3). Se incluye como referencia y no forma parte del flujo.
-- Protocolo PS/2: referencias técnicas en [`../Protocolo_PS2.md`](../Protocolo_PS2.md#créditos-y-referencias).
+- Protocolo PS/2: referencias técnicas en [`/Protocolo_PS2.md`](/Protocolo_PS2.md#créditos-y-referencias).
 
 
 ## Responsables
