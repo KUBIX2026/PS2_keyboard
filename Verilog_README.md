@@ -376,4 +376,11 @@ Los diagramas del repositorio (flujo, camino de datos y FSM de cada subsistema) 
 - `ps2.v` es el controlador PS/2 de referencia del proyecto Milkymist (© Takeshi Matsuya, © Sebastien Bourdeauducq, GPL v3). Se incluye como referencia y no forma parte del flujo.
 - Protocolo PS/2: referencias técnicas en [`../Protocolo_PS2.md`](../Protocolo_PS2.md#créditos-y-referencias).
 
-**Responsables:** Iván Felipe Maluche Suárez · Kevin Javier González Luna · Santiago Guillén
+
+## Responsables
+
+| Integrante |
+| :--- |
+| Iván Felipe Maluche Suárez |
+| Kevin Javier González Luna |
+| Santiago Guillén |
