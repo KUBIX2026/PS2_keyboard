@@ -14,7 +14,7 @@
 - [Trazabilidad diagrama ↔ RTL](#8-trazabilidad-diagrama--rtl)
 - [Documentación del proyecto](Ps2_alProyecto.md)
 - [Protocolo PS/2](Protocolo_PS2.md)
-
+- [Descripción de Verilog al proyecto](Verilog_README.md)
 
 ## Diagrama caja negra 
 

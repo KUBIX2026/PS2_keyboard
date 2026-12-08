@@ -1,5 +1,10 @@
 // Bloques del datapath: RX_TECLADO, COMP_ERR, ID_TRAMA, VALID_i,
 // SALIDA_NES y COMP_DONE.
+//
+// SALIDA_NES esta implementado INLINE en este datapath (no es un modulo de
+// otra carpeta): es el bloque "SALIDA_NES" del diagrama flujo_ps2.png, con
+// los registros out_RX, F0 y E0. Mantiene el estado de botones y de los
+// prefijos de break (F0) y extendido (E0) entre bytes.
 module datapathPS2_FLUJO(
   input        clk,
   input        rst,
@@ -14,9 +19,10 @@ module datapathPS2_FLUJO(
   output       rx_done,
   output reg   comp_err,
   output       is_f0,
+  output       is_e0,
   output       idx_valid,
   output       valid_i,
-  output       comp_done,
+  output       rx_complete,   // "done" del sistema: recepcion completa (COMP_DONE)
   output [7:0] out_RX
 );
 
@@ -63,13 +69,18 @@ module datapathPS2_FLUJO(
     end
   end
 
-  // ID_TRAMA carga i solo para un scancode reconocido; F0 y los codigos
-  // desconocidos conservan el valor que ya tenia el registro.
+  // ID_TRAMA (combinacional). Recibe la bandera E0 acumulada para descartar
+  // teclas extendidas (!E0). Carga i solo para un scancode reconocido; los
+  // prefijos F0/E0 y los codigos desconocidos conservan el valor de i.
   wire [2:0] indice;
   reg  [3:0] i;
 
+  // Estado de prefijos del bloque SALIDA_NES (necesario para ID_TRAMA).
+  reg F0, E0;
+
   ID_trama u_id(
-    .data_rx(data_rx), .is_f0(is_f0), .indice(indice), .idx_valid(idx_valid)
+    .data_rx(data_rx), .E0(E0),
+    .is_f0(is_f0), .is_e0(is_e0), .indice(indice), .idx_valid(idx_valid)
   );
 
   always @(posedge clk) begin
@@ -82,26 +93,70 @@ module datapathPS2_FLUJO(
 
   assign valid_i = (i != I_INVALIDO);
 
-  // SALIDA_NES conserva out_RX y F0 entre bytes. En la etapa ID_TRAMA
-  // solo se procesa el prefijo o un codigo desconocido.
-  salida_nes u_salida(
-    .clk(clk), .rst(rst), .start(salida_start), .is_f0(is_f0),
-    .clear_f0(clear_done),
-    .idx(i[2:0]), .idx_valid(valid_i && !load_i),
-    .out_RX(out_RX), .F0(), .done()
-  );
+  //--------------------------------------------------------------------------
+  // SALIDA_NES (inline): registros out_RX, F0 y E0.
+  //   salida_start : pulso que ordena procesar el byte actual.
+  //   clear_done   : pulso al finalizar DONE -> limpia F0 y E0.
+  // En la etapa ID_TRAMA solo se procesa un prefijo (F0/E0) o un codigo
+  // desconocido; la actualizacion de un boton ocurre en SALIDA_NES.
+  // Semantica NES: out_RX[i] = ~F0 (presionado=1 en make, soltado=0 en break).
+  //--------------------------------------------------------------------------
+  reg [7:0] out_reg;
 
-  // COMP_DONE: 30 incrementos de clk despues de actualizar out_RX.
-  reg [4:0] done_t;
+  initial begin
+    out_reg = 8'h00;
+    F0      = 1'b0;
+    E0      = 1'b0;
+  end
 
   always @(posedge clk) begin
-    if (rst || clear_done) begin
-      done_t <= 5'd0;
-    end else if (count_done) begin
-      done_t <= done_t + 5'd1;
+    if (rst) begin
+      out_reg <= 8'h00;
+      F0      <= 1'b0;
+      E0      <= 1'b0;
+    end else if (clear_done) begin
+      // Fin de trama: limpia ambos prefijos (consumidos).
+      F0 <= 1'b0;
+      E0 <= 1'b0;
+    end else if (salida_start) begin
+      if (is_f0) begin
+        F0 <= 1'b1;                 // break: espera el scancode soltado
+      end else if (is_e0) begin
+        E0 <= 1'b1;                 // extendido: marca el prefijo
+      end else if (valid_i && !load_i) begin
+        out_reg[i[2:0]] <= ~F0;     // boton: presionado (make) / soltado (break)
+      end else begin
+        F0 <= 1'b0;                 // codigo desconocido: limpia F0
+        E0 <= 1'b0;
+      end
     end
   end
 
-  assign comp_done = (done_t == 5'd30);
+  assign out_RX = out_reg;
+
+  //--------------------------------------------------------------------------
+  // COUNT_DONE + COMP_DONE (segun flujo_ps2.png):
+  //   COUNT_DONE : contador DESCENDENTE. Arranca en DONE_INIT y decrementa
+  //                un paso por cada pulso 'count_done' del control.
+  //   COMP_DONE  : compara count_done_r == 0. Su salida 'rx_complete' es el
+  //                "done" del sistema: indica que se completo una recepcion.
+  //
+  // DONE_INIT fija cuantos ciclos dura la ventana DONE antes de dar por
+  // terminada la recepcion. Cambielo aqui para ajustar esa duracion.
+  //--------------------------------------------------------------------------
+  localparam [4:0] DONE_INIT = 5'd30;   // <-- valor de arranque del contador
+
+  reg [4:0] count_done_r;               // registro del contador (CONTADOR)
+
+  always @(posedge clk) begin
+    if (rst || clear_done) begin
+      count_done_r <= DONE_INIT;        // recarga al valor inicial
+    end else if (count_done) begin
+      count_done_r <= count_done_r - 5'd1;   // decrementa
+    end
+  end
+
+  // 'rx_complete' = salida del COMP_DONE: recepcion completa (count_done == 0).
+  assign rx_complete = (count_done_r == 5'd0);
 
 endmodule

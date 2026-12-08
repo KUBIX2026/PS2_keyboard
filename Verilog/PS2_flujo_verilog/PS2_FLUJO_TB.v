@@ -72,7 +72,7 @@ module PS2_FLUJO_TB;
   endtask
 
   integer ciclos_done = 0;
-  wire F0 = uut.u_datapath.u_salida.F0;
+  wire F0 = uut.u_datapath.F0;   // SALIDA_NES ahora es inline en el datapath
   reg f0_aplicado;
 
   always @(posedge clk) begin
@@ -87,11 +87,12 @@ module PS2_FLUJO_TB;
       ciclos_done = ciclos_done + 1;
     end else if (uut.clear_done) begin
       if (ciclos_done != 30)
-        $fatal(1, "DONE: se esperaban 30 incrementos, hubo %0d", ciclos_done);
+        $fatal(1, "DONE: se esperaban 30 decrementos, hubo %0d", ciclos_done);
       ciclos_done = 0;
       #1;
-      if (F0 !== 1'b0 || uut.u_datapath.done_t !== 5'd0 || uut.valid_i !== 1'b0)
-        $fatal(1, "Al finalizar DONE deben limpiarse F0, done_t e i");
+      // Al finalizar, el contador descendente se recarga a DONE_INIT (30).
+      if (F0 !== 1'b0 || uut.u_datapath.count_done_r !== 5'd30 || uut.valid_i !== 1'b0)
+        $fatal(1, "Al finalizar DONE deben limpiarse F0 e i y recargarse count_done_r");
     end
   end
 
@@ -146,7 +147,34 @@ module PS2_FLUJO_TB;
     verificar_alias(8'h71, 8'h40);
     verificar_alias(8'h74, 8'h80);
 
-    $display("PASS: flujo completo PS/2 -> NES");
+    // --- Prefijo extendido E0: debe RECHAZAR teclas extendidas ---
+    rst = 1'b1;
+    repeat (4) @(negedge clk);
+    rst = 1'b0;
+    verificar(8'h00, "Reset antes de pruebas E0");
+
+    // E0 75 = flecha extendida (comparte el segundo byte con el keypad 0x75,
+    // que mapea a A). Con E0 activo NO debe encender ningun boton.
+    enviar_byte(8'hE0);
+    enviar_byte(8'h75);
+    verificar(8'h00, "E0 75: tecla extendida ignorada (no enciende A)");
+
+    // Sin prefijo, 0x75 si enciende A -> confirma que E0 ya se limpio.
+    enviar_byte(8'h75);
+    verificar(8'h01, "0x75 sin E0: enciende A");
+
+    // E0 F0 75 = break de una tecla extendida: no debe alterar la salida.
+    enviar_byte(8'hE0);
+    enviar_byte(8'hF0);
+    enviar_byte(8'h75);
+    verificar(8'h01, "E0 F0 75: break extendido ignorado (A sigue encendido)");
+
+    // F0 75 (sin E0) si suelta A.
+    enviar_byte(8'hF0);
+    enviar_byte(8'h75);
+    verificar(8'h00, "F0 75 sin E0: suelta A");
+
+    $display("PASS: flujo completo PS/2 -> NES (con E0)");
     $finish;
   end
 
