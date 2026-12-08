@@ -44,7 +44,7 @@ module PS2_FLUJO_timeout_TB;
 
   // eventos del receptor (pulso done con/sin error)
   always @(posedge clk) if (uut.rx_done) begin
-    if (uut.u_datapath.rx_error) ev_err = ev_err + 1;
+    if (uut.u_datapath.comp_err) ev_err = ev_err + 1;
     else                         ev_ok  = ev_ok  + 1;
   end
 
@@ -194,7 +194,7 @@ module PS2_FLUJO_timeout_TB;
     clk_ps2 = 0;
     repeat (40*AV) @(negedge clk);
     check_ev(1, "T10 bloqueo");
-    idle(AV);
+    idle(AV + 12);  // Reposo filtrado mas sincronizacion y rearme del RX.
     secuencia(8'h00);
     check_ev(1, "T10 recuperacion");
     fin;

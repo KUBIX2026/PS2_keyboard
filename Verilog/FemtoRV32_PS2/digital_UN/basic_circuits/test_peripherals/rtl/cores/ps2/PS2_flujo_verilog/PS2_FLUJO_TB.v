@@ -123,7 +123,7 @@ module PS2_FLUJO_TB;
       ciclos_done = 0;
       vio_done    = 1'b0;
       #1;
-      if (F0 !== 1'b0 || E0 !== 1'b0 || uut.u_datapath.done_t !== 5'd0)
+      if (F0 !== 1'b0 || E0 !== 1'b0 || uut.u_datapath.count_done_reg !== 5'd0)
         $fatal(1, "CLEAN debe limpiar F0, E0 y done_t");
     end
   end
@@ -175,11 +175,13 @@ module PS2_FLUJO_TB;
     // Una trama con ERROR limpia F0/E0 (flujo: Error = Si -> clean).
     enviar_byte(8'hF0);
     enviar_trama(8'h42, 0, 1, 1);
+    repeat (2710) @(negedge clk);
     verificar(8'hFF, "Paridad invalida");
     enviar_byte(8'h42);
     verificar(8'hFF, "El error consumio F0");
     enviar_byte(8'hF0);
     enviar_trama(8'h42, 0, 0, 0);
+    repeat (2710) @(negedge clk);
     verificar(8'hFF, "Error en parada cambia el XOR");
     enviar_byte(8'hF0);
     enviar_byte(8'h42);
@@ -211,6 +213,7 @@ module PS2_FLUJO_TB;
     enviar_byte(8'hE0);
     enviar_byte(8'h12);
     enviar_trama(8'h3B, 0, 1, 1);
+    repeat (2710) @(negedge clk);
     verificar(0, "Descartar desconocido y error");
     if (avisos != 0) $fatal(1, "IRQ espuria");
     enviar_byte(8'h75);

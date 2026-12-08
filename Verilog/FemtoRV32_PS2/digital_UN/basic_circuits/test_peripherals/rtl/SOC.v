@@ -151,7 +151,7 @@ module SOC #(
       .clk(clk),
       .reset(!resetn),
       .d_in(mem_wdata[15:0]),
-      .cs(cs[9]),
+      .cs(cs[4]),
       .addr(mem_addr[4:0]),
       .rd(rd),
       .wr(wr),
@@ -165,14 +165,14 @@ module SOC #(
   begin
       case (mem_addr[31:16])	// direcciones - chip_select
         16'h0040: cs= 10'b0000100000; //uart
-        16'h0041: cs= 10'b0000010000; //sqrt
+        16'h0041: cs= 10'b1000000000; //sqrt
         16'h0042: cs= 10'b0000001000; //mult
-        16'h0043: cs= 10'b0000000100; //div
+        16'h0043: cs= 10'b0000010000; // PS2_KBD
         16'h0044: cs= 10'b0000000010; //bin_to_bcd
         16'h0045: cs= 10'b0001000000; //dpRAM
         16'h0046: cs= 10'b0010000000; //bcd_to_bin
         16'h0047: cs= 10'b0100000000;
-        16'h0048: cs= 10'b1000000000;
+        16'h0050: cs= 10'b0000000100; //div
         16'h0000: cs= 10'b0000000001; //RAM
         default:  cs= 10'b0000000001;
       endcase
@@ -182,11 +182,11 @@ module SOC #(
   begin
       case (cs)
 //        7'b1000000: mem_rdata = dpram_dout;
-        10'b1000000000: mem_rdata = ps2_dout;
+        10'b0000010000: mem_rdata = ps2_dout;
         10'b0100000000: mem_rdata = led_panel_dout;
         10'b0010000000: mem_rdata = bcd2bin_dout;
         10'b0000100000: mem_rdata = uart_dout;
-        10'b0000010000: mem_rdata = sqrt_dout;
+        10'b1000000000: mem_rdata = sqrt_dout;
         10'b0000001000: mem_rdata = test_dout;
         10'b0000000100: mem_rdata = div_dout;
         10'b0000000010: mem_rdata = bin2bcd_dout;

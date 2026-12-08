@@ -57,7 +57,7 @@
 /* Division sin signo. hwmath.c devuelve los 16 bits bajos del resultado.
  * El wrapper peripheral_div.v declara result[16:0]; esta cabecera no
  * atribuye significado al bit adicional ni define division por cero. */
-#define DIV_BASE 0x00430000u
+#define DIV_BASE 0x00500000u
 #define DIV_A 0x04u      /* W: dividendo de 16 bits. */
 #define DIV_B 0x08u      /* W: divisor de 16 bits. */
 #define DIV_INIT 0x0cu   /* W: bit 0 inicia; escribir 1 y despues 0. */
@@ -182,7 +182,7 @@
  * Ambos registros son de solo lectura: el RTL ignora las escrituras.
  * Leer o escribir DONE no reconoce ni borra la interrupcion.
  */
-#define PS2_BASE 0x00480000u
+#define PS2_BASE 0x00430000u
 #define PS2_BUTTONS 0x10u /* R: [7:0], 1=presionado, 0=soltado. */
 #define PS2_DONE 0x14u    /* R: [0], count_done del flujo PS/2. */
 #define PS2_BUTTONS_MASK 0xffu

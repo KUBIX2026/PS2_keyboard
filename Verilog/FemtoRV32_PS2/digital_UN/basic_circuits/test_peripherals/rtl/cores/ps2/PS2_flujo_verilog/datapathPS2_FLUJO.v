@@ -10,15 +10,17 @@ module datapathPS2_FLUJO #( parameter AV = 2700 ) (
   input        set_f0,
   input        set_e0,
   input        wr_out,
-  input        count_done,
-  input        clean,        // limpieza parcial: F0, E0, done_t
+  input        irq,
+  input        wait_idle,
+  output       idle,
+  input        clean,        // limpieza parcial: F0, E0, count_done_reg
 
   output       rx_done,
   output       comp_err,
   output       is_f0,
   output       is_e0,
   output       valid_i,
-  output       comp_done,
+  output       done_t,
   output [7:0] out_RX
 );
 
@@ -48,8 +50,17 @@ module datapathPS2_FLUJO #( parameter AV = 2700 ) (
   // COMP_ERR se consulta en RX cuando rx_done valida el error.
   reg  [7:0] data_rx;
 
+  localparam IDLE_WIDTH = AV > 1 ? $clog2(AV) : 1;
+  reg [IDLE_WIDTH-1:0] idle_count;
+  wire lines_high = clk_ps2_f && data_sync[1];
+  assign idle = wait_idle && lines_high && idle_count == AV-1;
+  always @(posedge clk) begin
+    if (rst || !wait_idle || !lines_high) idle_count <= 0;
+    else if (!idle) idle_count <= idle_count + 1'b1;
+  end
+
   RX_PS2 #(.AV(AV)) u_rx(
-    .clk(clk), .rst(rst), .data_ps2(data_sync[1]), .clk_ps2(clk_ps2_f),
+    .clk(clk), .rst(rst || wait_idle), .data_ps2(data_sync[1]), .clk_ps2(clk_ps2_f),
     .data_rx(rx_byte), .error(comp_err), .done(rx_done)
   );
 
@@ -95,14 +106,14 @@ module datapathPS2_FLUJO #( parameter AV = 2700 ) (
   assign out_RX = out_reg;
 
   // El flanco de escritura cuenta como inicio del primer ciclo de IRQ.
-  reg [4:0] done_t;
+  reg [4:0] count_done_reg;
 
   always @(posedge clk) begin
-    if (rst || clean) done_t <= 5'd0;
-    else if (wr_out) done_t <= 5'd29;
-    else if (count_done && !comp_done) done_t <= done_t - 5'd1;
+    if (rst || clean) count_done_reg <= 5'd0;
+    else if (wr_out) count_done_reg <= 5'd29;
+    else if (irq && !done_t) count_done_reg <= count_done_reg - 5'd1;
   end
 
-  assign comp_done = (done_t == 5'd0);
+  assign done_t = (count_done_reg == 5'd0);
 
 endmodule

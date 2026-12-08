@@ -24,7 +24,7 @@ module soc_ps2_irq_TB;
         end
     endtask
 
-    // Receptor independiente: muestrea a 57 600, 8N1, desde el pin externo.
+    // Receptor independiente: muestrea a 115 200, 8N1, desde el pin externo.
     task expect_char(input [7:0] expected);
         reg [7:0] value;
         integer b;
@@ -40,17 +40,17 @@ module soc_ps2_irq_TB;
         end
     endtask
 
-    task expect_line(input [7:0] hi, input [7:0] lo);
+    task expect_line(input string line);
         begin
-            expect_char(hi); expect_char(lo); expect_char(13); expect_char(10);
+            for (integer i=0; i<line.len(); i=i+1) expect_char(line[i]); expect_char(13); expect_char(10);
         end
     endtask
 
     integer bus_reads = 0, traps = 0;
     always @(posedge clk) begin
         if (dut.soc_0.CPU.interrupt_accepted) traps = traps + 1;
-        if (dut.soc_0.mem_rstrb && dut.soc_0.mem_addr == 32'h00480010) begin
-            if (dut.soc_0.cs !== 10'b1000000000) $fatal(1,"Chip-select PS2");
+        if (dut.soc_0.mem_rstrb && dut.soc_0.mem_addr == 32'h00430010) begin
+            if (dut.soc_0.cs !== 10'b0000010000) $fatal(1,"Chip-select PS2");
             bus_reads = bus_reads + 1;
         end
     end
@@ -68,13 +68,13 @@ module soc_ps2_irq_TB;
                 send_byte(8'hE0); send_byte(8'hF0); send_byte(8'h5A);
             end
             begin
-                expect_line("0","1"); expect_line("0","0");
-                expect_line("0","8"); expect_line("0","0");
+                expect_line("Tecla A presionada"); expect_line("Tecla A soltada");
+                expect_line("Tecla Start presionada"); expect_line("Tecla Start soltada");
             end
         join
         if (traps < 4 || bus_reads < 4) $fatal(1,"Faltan IRQ o lecturas MMIO");
-        $display("PASS SoC: arranque, IRQ, MMIO y TXD: 01 00 08 00");
+        $display("PASS SoC: arranque, IRQ, MMIO y TXD con nombres de botones");
         $finish;
     end
-    initial begin repeat (450000) @(posedge clk); $fatal(1,"Timeout del SoC"); end
+    initial begin repeat (650000) @(posedge clk); $fatal(1,"Timeout del SoC"); end
 endmodule

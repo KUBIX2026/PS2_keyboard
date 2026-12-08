@@ -42,10 +42,10 @@ Info: Pack GSR...
 Info: Pack HCLK cells...
 Info: Pack DLLDLYs...
 Info: Pack wide LUTs...
-Info: Packed MUX2_LUT8:8, MUX2_LU7:18, MUX2_LUT6:37, MUX2_LUT5:233
+Info: Packed MUX2_LUT8:24, MUX2_LU7:41, MUX2_LUT6:41, MUX2_LUT5:214
 Info: Pack ALUs...
 Info: Pack SSRAMs...
-Info: Constrained 250 LUTFF pairs.
+Info: Constrained 240 LUTFF pairs.
 Info: Pack PLL...
 Info: Pack ADC...
 Info: Pack BSRAMs...
@@ -56,23 +56,23 @@ Info: Pack EMCU and UserFlash cells...
 Info: Pack UserFlash cells...
 Info: Pack DQCE cells...
 Info: Pack DCS cells...
-Info: Checksum: 0x57b01d31
+Info: Checksum: 0x1ed9bed8
 
 Info: Device utilisation:
 Info: 	                 VCC:       1/      1   100%
 Info: 	                 IOB:       6/    276     2%
-Info: 	                LUT4:    2291/   8640    26%
+Info: 	                LUT4:    2704/   8640    31%
 Info: 	              OSER16:       0/     80     0%
 Info: 	              IDES16:       0/     80     0%
 Info: 	            IOLOGICI:       0/    276     0%
 Info: 	            IOLOGICO:       0/    276     0%
-Info: 	           MUX2_LUT5:     443/   4320    10%
-Info: 	           MUX2_LUT6:     105/   2160     4%
-Info: 	           MUX2_LUT7:      34/   1080     3%
-Info: 	           MUX2_LUT8:       8/   1080     0%
-Info: 	                 ALU:     290/   6480     4%
+Info: 	           MUX2_LUT5:     652/   4320    15%
+Info: 	           MUX2_LUT6:     219/   2160    10%
+Info: 	           MUX2_LUT7:      89/   1080     8%
+Info: 	           MUX2_LUT8:      24/   1080     2%
+Info: 	                 ALU:     304/   6480     4%
 Info: 	                 GND:       1/      1   100%
-Info: 	                 DFF:     736/   6480    11%
+Info: 	                 DFF:     748/   6480    11%
 Info: 	           RAM16SDP4:      32/    270    11%
 Info: 	               BSRAM:       2/     26     7%
 Info: 	              ALU54D:       0/     10     0%
@@ -99,294 +99,192 @@ Info: 	           MIPI_OBUF:       0/     20     0%
 
 Info: Running custom HCLK placer...
 Info: Placed 0 cells based on constraints.
-Info: Creating initial analytic placement for 1499 cells, random placement wirelen = 62441.
-Info:     at initial placer iter 0, wirelen = 1252
-Info:     at initial placer iter 1, wirelen = 1231
-Info:     at initial placer iter 2, wirelen = 1283
-Info:     at initial placer iter 3, wirelen = 1244
-Info: Running main analytical placer, max placement attempts per cell = 1950312.
-Info:     at iteration #1, type ALL: wirelen solved = 1264, spread = 11848, legal = 24672; time = 0.61s
-Info:     at iteration #2, type ALL: wirelen solved = 1366, spread = 12224, legal = 21971; time = 0.37s
-Info:     at iteration #3, type ALL: wirelen solved = 1889, spread = 11550, legal = 21682; time = 0.37s
-Info:     at iteration #4, type ALL: wirelen solved = 2443, spread = 11164, legal = 20444; time = 0.37s
-Info:     at iteration #5, type ALL: wirelen solved = 2839, spread = 10433, legal = 20067; time = 0.42s
-Info:     at iteration #6, type ALL: wirelen solved = 3499, spread = 11332, legal = 19636; time = 0.31s
-Info:     at iteration #7, type ALL: wirelen solved = 3785, spread = 10300, legal = 18641; time = 0.36s
-Info:     at iteration #8, type ALL: wirelen solved = 4535, spread = 10984, legal = 18825; time = 0.41s
-Info:     at iteration #9, type ALL: wirelen solved = 4978, spread = 11040, legal = 20405; time = 0.37s
-Info:     at iteration #10, type ALL: wirelen solved = 5240, spread = 10897, legal = 19647; time = 0.42s
-Info:     at iteration #11, type ALL: wirelen solved = 5653, spread = 11331, legal = 20220; time = 0.42s
-Info:     at iteration #12, type ALL: wirelen solved = 5801, spread = 10974, legal = 20821; time = 0.41s
-Info: HeAP Placer Time: 5.82s
-Info:   of which solving equations: 2.30s
-Info:   of which spreading cells: 0.23s
-Info:   of which strict legalisation: 2.90s
+Info: Creating initial analytic placement for 1527 cells, random placement wirelen = 65887.
+Info:     at initial placer iter 0, wirelen = 1278
+Info:     at initial placer iter 1, wirelen = 1342
+Info:     at initial placer iter 2, wirelen = 1329
+Info:     at initial placer iter 3, wirelen = 1349
+Info: Running main analytical placer, max placement attempts per cell = 2859636.
+Info:     at iteration #1, type ALL: wirelen solved = 1327, spread = 11803, legal = 28574; time = 0.78s
+Info:     at iteration #2, type ALL: wirelen solved = 1790, spread = 13213, legal = 22700; time = 0.24s
+Info:     at iteration #3, type ALL: wirelen solved = 2395, spread = 11218, legal = 23010; time = 0.27s
+Info:     at iteration #4, type ALL: wirelen solved = 2884, spread = 10899, legal = 22719; time = 0.22s
+Info:     at iteration #5, type ALL: wirelen solved = 3467, spread = 12024, legal = 23419; time = 0.23s
+Info:     at iteration #6, type ALL: wirelen solved = 4043, spread = 11209, legal = 21900; time = 0.18s
+Info:     at iteration #7, type ALL: wirelen solved = 4574, spread = 11347, legal = 21216; time = 0.17s
+Info:     at iteration #8, type ALL: wirelen solved = 5334, spread = 11853, legal = 22243; time = 0.26s
+Info:     at iteration #9, type ALL: wirelen solved = 5506, spread = 10888, legal = 23268; time = 0.25s
+Info:     at iteration #10, type ALL: wirelen solved = 5638, spread = 14310, legal = 23175; time = 0.22s
+Info:     at iteration #11, type ALL: wirelen solved = 6837, spread = 13349, legal = 24703; time = 0.25s
+Info:     at iteration #12, type ALL: wirelen solved = 6706, spread = 15177, legal = 23298; time = 0.20s
+Info: HeAP Placer Time: 3.87s
+Info:   of which solving equations: 1.11s
+Info:   of which spreading cells: 0.14s
+Info:   of which strict legalisation: 2.27s
 
 Info: Running simulated annealing placer for refinement.
-Info:   at iteration #1: temp = 0.000000, timing cost = 156, wirelen = 18641
-Info:   at iteration #5: temp = 0.000000, timing cost = 55, wirelen = 12604
-Info:   at iteration #10: temp = 0.000000, timing cost = 52, wirelen = 11301
-Info:   at iteration #15: temp = 0.000000, timing cost = 50, wirelen = 10831
-Info:   at iteration #20: temp = 0.000000, timing cost = 52, wirelen = 10587
-Info:   at iteration #25: temp = 0.000000, timing cost = 51, wirelen = 10365
-Info:   at iteration #30: temp = 0.000000, timing cost = 51, wirelen = 10289
-Info:   at iteration #34: temp = 0.000000, timing cost = 51, wirelen = 10276 
-Info: SA placement time 13.33s
+Info:   at iteration #1: temp = 0.000000, timing cost = 237, wirelen = 21216
+Info:   at iteration #5: temp = 0.000000, timing cost = 88, wirelen = 14546
+Info:   at iteration #10: temp = 0.000000, timing cost = 65, wirelen = 12978
+Info:   at iteration #15: temp = 0.000000, timing cost = 59, wirelen = 12343
+Info:   at iteration #20: temp = 0.000000, timing cost = 54, wirelen = 12059
+Info:   at iteration #25: temp = 0.000000, timing cost = 55, wirelen = 11787
+Info:   at iteration #30: temp = 0.000000, timing cost = 55, wirelen = 11721
+Info:   at iteration #33: temp = 0.000000, timing cost = 55, wirelen = 11697 
+Info: SA placement time 13.63s
 
-Info: Max frequency for clock 'soc_0.clk': 73.46 MHz (PASS at 27.00 MHz)
+Info: Max frequency for clock 'soc_0.clk': 65.57 MHz (PASS at 27.00 MHz)
 
 Info: Slack histogram:
-Info:  legend: * represents 1 endpoint(s)
-Info:          + represents [1,1) endpoint(s)
-Info: [ 23425,  24081) |*********+
-Info: [ 24081,  24737) |*******+
-Info: [ 24737,  25393) |************+
-Info: [ 25393,  26049) | 
-Info: [ 26049,  26705) |*+
-Info: [ 26705,  27361) |**+
-Info: [ 27361,  28017) |***+
-Info: [ 28017,  28673) |******+
-Info: [ 28673,  29329) |******************** 
-Info: [ 29329,  29985) |************+
-Info: [ 29985,  30641) |*******+
-Info: [ 30641,  31297) |******+
-Info: [ 31297,  31953) |*********+
-Info: [ 31953,  32609) |***************+
-Info: [ 32609,  33265) |**********************************+
-Info: [ 33265,  33921) |**********************************************************+
-Info: [ 33921,  34577) |********************************************************+
-Info: [ 34577,  35233) |************************************+
-Info: [ 35233,  35889) |************************************************************ 
-Info: [ 35889,  36545) |*******************************************+
-Info: Checksum: 0xfb8690f8
+Info:  legend: * represents 2 endpoint(s)
+Info:          + represents [1,2) endpoint(s)
+Info: [ 21787,  22525) |*+
+Info: [ 22525,  23263) |******+
+Info: [ 23263,  24001) |************+
+Info: [ 24001,  24739) | 
+Info: [ 24739,  25477) | 
+Info: [ 25477,  26215) |*+
+Info: [ 26215,  26953) |*+
+Info: [ 26953,  27691) |***+
+Info: [ 27691,  28429) |***+
+Info: [ 28429,  29167) |****+
+Info: [ 29167,  29905) |**** 
+Info: [ 29905,  30643) |*****+
+Info: [ 30643,  31381) |************+
+Info: [ 31381,  32119) |******** 
+Info: [ 32119,  32857) |************+
+Info: [ 32857,  33595) |**************************************+
+Info: [ 33595,  34333) |**********************************+
+Info: [ 34333,  35071) |**************************************+
+Info: [ 35071,  35809) |***********************************+
+Info: [ 35809,  36547) |************************************************************ 
+Info: Checksum: 0x6406feef
 Info: Routing globals...
 Info:     'soc_0.clk' net was routed using global resources only.
-Info:     'soc_0.CPU.aluShamt_DFFRE_Q_1_D_LUT3_F_I2[1]' is routed using segments.
-Info:     'soc_0.CPU.rs1_zero_LUT2_I1_F_MUX2_LUT6_O_S0[5]' is routed using segments.
+Info:     'soc_0.CPU.mcause_LUT4_I2_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2_F[0]' is routed using segments.
+Info:     'soc_0.CPU.aluReg_DFFRE_Q_D_LUT3_F_I0[2]' is routed using segments.
 Info:     'soc_0.CPU.Bimm[11]' is routed using segments.
-Info:     'soc_0.CPU.isJAL_DFFRE_Q_D[4]' is routed using segments.
-Info:     'soc_0.CPU.isJAL_DFFRE_Q_D[2]' is routed using segments.
-Info:     'soc_0.CPU.Bimm[2]' is routed using segments.
-Info:     'soc_0.CPU.instr_DFFRE_Q_D_LUT2_I1_F_LUT3_F_I2_LUT4_F_I3[1]' is routed using segments.
-Info:     'soc_0.CPU.Bimm[1]' is routed using segments.
-Info:     'soc_0.CPU.state[2]' is routed using segments.
-Info:     'soc_0.RAM.mem_addr_LUT3_F_1_I2[1]' is routed using segments.
+Info:     'soc_0.CPU.mcause_LUT4_I2_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2_F_LUT4_F_I2[1]' is routed using segments.
+Info:     'soc_0.CPU.instr_DFFRE_Q_21_D_LUT4_I3_F_LUT3_F_I1[0]' is routed using segments.
+Info:     'soc_0.CPU.aluReg_DFFRE_Q_D_LUT3_F_I0[3]' is routed using segments.
+Info:     'soc_0.CPU.state_DFF_Q_D_LUT4_F_I3_LUT4_F_I3_LUT2_I1_F[5]' is routed using segments.
 Info:     'soc_0.CPU.Bimm[3]' is routed using segments.
-Info:     'soc_0.CPU.instr_DFFRE_Q_23_D[3]' is routed using segments.
+Info:     'soc_0.led_panel0.text_we_DFFRE_Q_CE_LUT3_F_I1[3]' is routed using segments.
+Info:     'soc_0.CPU.state[2]' is routed using segments.
+Info:     'soc_0.CPU.instr_DFFRE_Q_26_D[2]' is routed using segments.
 Info:     'soc_0.CPU.mstatus_DFFRE_Q_CE_LUT4_F_I3[0]' is routed using segments.
+Info:     'soc_0.RAM.mem_addr_LUT3_F_1_I2_ALU_SUM_CIN_ALU_COUT_SUM[5]' is routed using segments.
+Info:     'soc_0.CPU.Iimm[4]' is routed using segments.
+Info:     'soc_0.CPU.Iimm[3]' is routed using segments.
+Info:     'soc_0.CPU.Iimm[0]' is routed using segments.
+Info:     'soc_0.CPU.mem_rdata_LUT3_F_I2[1]' is routed using segments.
 Info:     'soc_0.resetn' is routed using segments.
-Info:     'soc_0.CPU.registerFile.1.8_WRE' is routed using segments.
-Info:     'soc_0.RAM.MEM.0.0_DO_13_DFF_Q_D_LUT2_I0_F_LUT4_I3_F[3]' is routed using segments.
-Info:     'soc_0.CPU.mepc_DFFRE_Q_CE[2]' is routed using segments.
-Info:     'soc_0.RAM.MEM.0.0_DO_3_LUT3_I1_F_LUT4_F_I3_LUT2_I1_I0_LUT4_I3_F_LUT2_I1_F' is routed using segments.
-Info:     'soc_0.CPU.mtvec_DFFRE_Q_CE' is routed using segments.
+Info:     'soc_0.CPU.mepc_DFFRE_Q_23_D_LUT4_F_I3[2]' is routed using segments.
+Info:     'soc_0.CPU.Bimm[5]' is routed using segments.
+Info:     'soc_0.CPU.reset_LUT4_I0_F[0]' is routed using segments.
+Info:     'soc_0.led_panel0.text_we_DFFRE_Q_CE_LUT3_F_I2_LUT2_I1_F' is routed using segments.
+Info:     'soc_0.CPU.mcause_LUT4_I2_I3_LUT3_I2_F_LUT4_I3_F_MUX2_LUT5_I1_O[3]' is routed using segments.
+Info:     'soc_0.CPU.mcause_LUT4_I2_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2_F_LUT4_F_I2_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_ALU_SUM_CIN_ALU_COUT_SUM_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_I3_F_LUT3_I2_F[0]' is routed using segments.
+Info:     'soc_0.RAM.mem_wdata_LUT3_F_10_I0[4]' is routed using segments.
+Info:     'soc_0.CPU.instr_DFFRE_Q_21_D[0]' is routed using segments.
+Info:     'soc_0.CPU.mcause_LUT4_I2_F_LUT3_I2_F_LUT4_I3_F_LUT3_I2_F_LUT4_F_I2_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_ALU_SUM_I1_MUX2_LUT5_S0_O_LUT4_I3_F_MUX2_LUT5_I0_O_LUT4_I3_F[2]' is routed using segments.
 Info:     'soc_0.CPU.mem_wmask_DFFR_Q_RESET_LUT4_I0_F' is routed using segments.
-Info:     'soc_0.CPU.mepc_DFFRE_Q_10_D[2]' is routed using segments.
-Info:     'soc_0.CPU.mcause' is routed using segments.
-Info:     'soc_0.CPU.interrupt_request_sticky' is routed using segments.
-Info:     'soc_0.CPU.aluShamt_DFFRE_Q_1_D_LUT3_F_I2[3]' is routed using segments.
-Info:     'soc_0.CPU.aluShamt_DFFRE_Q_4_D_LUT3_F_I2[1]' is routed using segments.
+Info:     'soc_0.CPU.aluReg_DFFRE_Q_1_D_MUX2_LUT5_O_I0_LUT3_F_I1[4]' is routed using segments.
+Info:     'soc_0.RAM.mem_addr_LUT3_F_1_I2[1]' is routed using segments.
 
 Info: Routing..
 Info: Setting up routing queue.
-Info: Routing 9259 arcs.
+Info: Routing 10956 arcs.
 Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
 Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
-Info:       1000 |       31        810 |   31   810 |      8297|       0.69       0.69|
-Info:       2000 |       32       1659 |    1   849 |      7299|       0.84       1.54|
-Info:       3000 |       38       2514 |    6   855 |      6308|       0.78       2.31|
-Info:       4000 |       47       3351 |    9   837 |      5318|       0.76       3.07|
-Info:       5000 |       67       4151 |   20   800 |      4345|       0.94       4.01|
-Info:       6000 |       93       4956 |   26   805 |      3397|       1.03       5.04|
-Info:       7000 |      139       5760 |   46   804 |      2488|       1.15       6.18|
-Info:       8000 |      204       6566 |   65   806 |      1582|       1.47       7.66|
-Info:       9000 |      318       7342 |  114   776 |       777|       2.00       9.65|
-Info:      10000 |      442       8116 |  124   774 |        21|       1.85      11.50|
-Info:      10035 |      449       8143 |    7    27 |         0|       0.13      11.63|
+Info:       1000 |       19        802 |   19   802 |      9982|       0.40       0.40|
+Info:       2000 |       27       1571 |    8   769 |      8991|       0.44       0.84|
+Info:       3000 |       27       2375 |    0   804 |      7991|       0.48       1.32|
+Info:       4000 |       29       3177 |    2   802 |      6993|       0.61       1.92|
+Info:       5000 |       49       3955 |   20   778 |      6018|       0.67       2.60|
+Info:       6000 |       61       4735 |   12   780 |      5033|       0.54       3.13|
+Info:       7000 |       84       5516 |   23   781 |      4065|       0.81       3.95|
+Info:       8000 |      114       6289 |   30   773 |      3118|       1.10       5.04|
+Info:       9000 |      175       7020 |   61   731 |      2212|       1.20       6.24|
+Info:      10000 |      252       7771 |   77   751 |      1339|       1.15       7.39|
+Info:      11000 |      359       8518 |  107   747 |       578|       1.41       8.81|
+Info:      11654 |      416       8995 |   57   477 |         0|       0.84       9.64|
 Info: Routing complete.
-Info: Router1 time 11.63s
-Info: Checksum: 0xdca8889f
+Info: Router1 time 9.64s
+Info: Checksum: 0x65bc666d
 
 Info: Critical path report for clock 'soc_0.clk' (posedge -> posedge):
 Info:       type curr  total name
-Info:   clk-to-q  0.46  0.46 Source soc_0.CPU.instr_DFFRE_Q_6.Q
-Info:    routing  2.01  2.47 Net soc_0.CPU.Bimm[5] (5,20) -> (8,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_9_I2_ALU_SUM.I1
+Info:   clk-to-q  0.46  0.46 Source soc_0.ps2_0.ps2_0.u_datapath.data_rx_DFFRE_Q_4.Q
+Info:    routing  0.89  1.35 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F[0] (19,16) -> (18,15)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3_F_LUT4_F_I1_LUT4_F.I0
+Info:                          Defined in:
+Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/ps2/IdentificarTrama_verilog/ID_trama.v:2.16-2.23
+Info:      logic  1.03  2.38 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3_F_LUT4_F_I1_LUT4_F.F
+Info:    routing  0.41  2.79 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3_F_LUT4_F_I1[0] (18,15) -> (18,16)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3_F_LUT4_F_I1_LUT4_I2.I0
 Info:                          Defined in:
 Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  1.04  3.52 Source soc_0.RAM.mem_addr_LUT3_F_9_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.52 Net soc_0.RAM.mem_addr_LUT3_F_9_I2_ALU_SUM_COUT (8,15) -> (8,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_8_I2_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.57 Source soc_0.RAM.mem_addr_LUT3_F_8_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.57 Net soc_0.RAM.mem_addr_LUT3_F_8_I2_ALU_SUM_COUT (8,15) -> (8,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_7_I2_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.63 Source soc_0.RAM.mem_addr_LUT3_F_7_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.63 Net soc_0.RAM.mem_addr_LUT3_F_7_I2_ALU_SUM_COUT (8,15) -> (8,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_6_I2_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.69 Source soc_0.RAM.mem_addr_LUT3_F_6_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.69 Net soc_0.RAM.mem_addr_LUT3_F_6_I2_ALU_SUM_COUT (8,15) -> (8,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_5_I2_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.74 Source soc_0.RAM.mem_addr_LUT3_F_5_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.74 Net soc_0.RAM.mem_addr_LUT3_F_5_I2_ALU_SUM_COUT (8,15) -> (8,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_4_I2_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.80 Source soc_0.RAM.mem_addr_LUT3_F_4_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.80 Net soc_0.RAM.mem_addr_LUT3_F_4_I2_ALU_SUM_COUT (8,15) -> (9,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.86 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM.COUT
-Info:    routing  0.00  3.86 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT (9,15) -> (9,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.91 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN.COUT
-Info:    routing  0.00  3.91 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT (9,15) -> (9,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  3.97 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.COUT
-Info:    routing  0.00  3.97 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT (9,15) -> (9,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  4.03 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
-Info:    routing  0.00  4.03 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (9,15) -> (9,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  4.09 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
-Info:    routing  0.00  4.09 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (9,15) -> (9,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  4.14 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.COUT
-Info:    routing  0.00  4.14 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT (9,15) -> (10,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  4.20 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM.COUT
-Info:    routing  0.00  4.20 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT (10,15) -> (10,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  4.26 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN.COUT
-Info:    routing  0.00  4.26 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT (10,15) -> (10,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.06  4.31 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN.COUT
-Info:    routing  0.00  4.31 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT (10,15) -> (10,15)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.CIN
-Info:                          Defined in:
-Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/cpu/femtorv32_quark_un_irq.v:229.43-230.62
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
-Info:      logic  0.56  4.88 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN.SUM
-Info:    routing  0.96  5.83 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM[2] (10,15) -> (10,17)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O_I0_MUX2_LUT5_O_I1_LUT4_F.I2
+Info:      logic  1.03  3.82 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3_F_LUT4_F_I1_LUT4_I2.F
+Info:    routing  0.89  4.71 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1[3] (18,16) -> (19,15)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2.I3
 Info:                          Defined in:
 Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  0.82  6.66 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O_I0_MUX2_LUT5_O_I1_LUT4_F.F
-Info:    routing  0.00  6.66 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O_I0_MUX2_LUT5_O_I1 (10,17) -> (10,17)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O_I0_MUX2_LUT5_O.I1
-Info:                          Defined in:
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:158.41-158.66
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:151.13-151.15
-Info:      logic  0.50  7.16 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O_I0_MUX2_LUT5_O.O
-Info:    routing  0.00  7.16 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O_I0 (10,17) -> (10,17)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O.I0
-Info:                          Defined in:
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:157.9-157.11
-Info:      logic  0.47  7.63 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F_MUX2_LUT6_O.O
-Info:    routing  2.17  9.80 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_LUT3_I2_F[4] (10,17) -> (10,17)
-Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_MUX2_LUT5_S0_O_LUT4_I3_F_MUX2_LUT5_I0.S0
+Info:      logic  0.62  5.34 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2.F
+Info:    routing  0.33  5.66 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F[3] (19,15) -> (19,15)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3.I3
 Info:                          Defined in:
 Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  0.18  9.98 Source soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_MUX2_LUT5_S0_O_LUT4_I3_F_MUX2_LUT5_I0.O
-Info:    routing  1.44  11.42 Net soc_0.RAM.mem_addr_LUT3_F_3_I2_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_COUT_ALU_CIN_SUM_ALU_SUM_COUT_ALU_CIN_COUT_ALU_CIN_SUM_MUX2_LUT5_S0_O_LUT4_I3_F_MUX2_LUT5_I0_O[3] (10,17) -> (5,17)
-Info:                          Sink soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F_I3_MUX2_LUT5_O_I0_LUT4_F.I3
+Info:      logic  0.62  6.29 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1_LUT3_F_I1_LUT4_I2_F_LUT4_I3.F
+Info:    routing  1.45  7.74 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_LUT3_F_I1[2] (19,15) -> (18,19)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_CIN_ALU_COUT_I1_LUT4_F.I3
 Info:                          Defined in:
 Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  0.62  12.04 Source soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F_I3_MUX2_LUT5_O_I0_LUT4_F.F
-Info:    routing  0.00  12.04 Net soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F_I3_MUX2_LUT5_O_I0 (5,17) -> (5,17)
-Info:                          Sink soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F_I3_MUX2_LUT5_O.I0
+Info:      logic  0.62  8.36 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_CIN_ALU_COUT_I1_LUT4_F.F
+Info:    routing  0.96  9.32 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_CIN_ALU_COUT_I1 (18,19) -> (15,19)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_CIN_ALU_COUT.I1
+Info:      logic  1.04  10.36 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_CIN_ALU_COUT.COUT
+Info:    routing  0.00  10.36 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_CIN (15,19) -> (15,19)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1.CIN
 Info:                          Defined in:
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:151.9-151.11
-Info:      logic  0.47  12.52 Source soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F_I3_MUX2_LUT5_O.O
-Info:    routing  1.28  13.80 Net soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F_I3[3] (5,17) -> (5,21)
-Info:                          Sink soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F.I3
+Info:                               /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/ps2/PS2_flujo_verilog/datapathPS2_FLUJO.v:103.22-103.44
+Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/arith_map.v:57.7-63.5
+Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_sim.v:1033.25-1033.29
+Info:      logic  0.56  10.93 Source soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1.SUM
+Info:    routing  0.89  11.82 Net soc_0.ps2_0.ps2_0.u_control.state_DFFRE_Q_D_LUT4_F_I3_LUT4_F_I3_ALU_I1_SUM[1] (15,19) -> (14,20)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_datapath.out_reg_DFFRE_Q_6_D_LUT4_F.I1
 Info:                          Defined in:
 Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      logic  0.62  14.42 Source soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O_LUT4_F.F
-Info:    routing  0.00  14.42 Net soc_0.RAM.MEM.0.1_DO_10_DFF_Q_D_LUT4_I1_F_MUX2_LUT5_I0_O[6] (5,21) -> (5,21)
-Info:                          Sink soc_0.CPU.instr_DFFRE_Q_22.D
-Info:                          Defined in:
-Info:                               /home/redento/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
-Info:      setup  0.40  14.82 Source soc_0.CPU.instr_DFFRE_Q_22.D
-Info: 6.96 ns logic, 7.87 ns routing
+Info:      logic  1.10  12.92 Source soc_0.ps2_0.ps2_0.u_datapath.out_reg_DFFRE_Q_6_D_LUT4_F.F
+Info:    routing  0.00  12.92 Net soc_0.ps2_0.ps2_0.u_datapath.out_reg_DFFRE_Q_6_D (14,20) -> (14,20)
+Info:                          Sink soc_0.ps2_0.ps2_0.u_datapath.out_reg_DFFRE_Q_6.D
+Info:      setup  0.40  13.32 Source soc_0.ps2_0.ps2_0.u_datapath.out_reg_DFFRE_Q_6.D
+Info: 7.50 ns logic, 5.82 ns routing
 
-Info: Max frequency for clock 'soc_0.clk': 67.46 MHz (PASS at 27.00 MHz)
+Info: Max frequency for clock 'soc_0.clk': 75.10 MHz (PASS at 27.00 MHz)
 
 Info: Slack histogram:
 Info:  legend: * represents 1 endpoint(s)
 Info:          + represents [1,1) endpoint(s)
-Info: [ 22214,  22890) |+
-Info: [ 22890,  23566) |+
-Info: [ 23566,  24242) |+
-Info: [ 24242,  24918) |+
-Info: [ 24918,  25594) |***+
-Info: [ 25594,  26270) |***+
-Info: [ 26270,  26946) |*+
-Info: [ 26946,  27622) |**+
-Info: [ 27622,  28298) |****+
-Info: [ 28298,  28974) |*******+
-Info: [ 28974,  29650) |********+
-Info: [ 29650,  30326) |******+
-Info: [ 30326,  31002) |*****************+
-Info: [ 31002,  31678) |**********+
-Info: [ 31678,  32354) |*****************+
-Info: [ 32354,  33030) |*********************************************************+
-Info: [ 33030,  33706) |**************************************************+
-Info: [ 33706,  34382) |************************************************************ 
-Info: [ 34382,  35058) |*********************************+
-Info: [ 35058,  35734) |******************+
+Info: [ 23721,  24346) |***+
+Info: [ 24346,  24971) | 
+Info: [ 24971,  25596) | 
+Info: [ 25596,  26221) |***+
+Info: [ 26221,  26846) |***+
+Info: [ 26846,  27471) | 
+Info: [ 27471,  28096) |*+
+Info: [ 28096,  28721) |*+
+Info: [ 28721,  29346) |******+
+Info: [ 29346,  29971) |************ 
+Info: [ 29971,  30596) |********************** 
+Info: [ 30596,  31221) |**************** 
+Info: [ 31221,  31846) |**********************+
+Info: [ 31846,  32471) |*******************************+
+Info: [ 32471,  33096) |****************************************** 
+Info: [ 33096,  33721) |************************************************************ 
+Info: [ 33721,  34346) |**************************************************** 
+Info: [ 34346,  34971) |****************************** 
+Info: [ 34971,  35596) |******************+
+Info: [ 35596,  36221) |**** 
 
 Info: Program finished normally.

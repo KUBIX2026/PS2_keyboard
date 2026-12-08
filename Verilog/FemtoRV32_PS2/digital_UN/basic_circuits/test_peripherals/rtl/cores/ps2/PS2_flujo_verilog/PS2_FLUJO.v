@@ -28,7 +28,7 @@ module PS2_FLUJO #( parameter AV = 2700 ) (
   wire is_f0;
   wire is_e0;
   wire valid_i;
-  wire comp_done;
+  wire done_t, wait_idle, idle;
   wire load_rx;
   wire set_f0;
   wire set_e0;
@@ -37,17 +37,17 @@ module PS2_FLUJO #( parameter AV = 2700 ) (
 
   controlPS2_FLUJO u_control(
     .clk(clk), .rst(rst), .rx_done(rx_done), .comp_err(comp_err),
-    .is_f0(is_f0), .is_e0(is_e0), .valid_i(valid_i), .comp_done(comp_done),
+    .is_f0(is_f0), .is_e0(is_e0), .valid_i(valid_i), .comp_done(done_t),
     .rst_dp(rst_dp), .load_rx(load_rx), .set_f0(set_f0), .set_e0(set_e0),
-    .wr_out(wr_out), .count_done(count_done), .clean(clean)
+    .wr_out(wr_out), .irq(count_done), .wait_idle(wait_idle), .idle(idle), .clean(clean)
   );
 
   datapathPS2_FLUJO #(.AV(AV)) u_datapath(
     .clk(clk), .rst(rst_dp), .data_ps2(data_ps2), .clk_ps2(clk_ps2),
     .load_rx(load_rx), .set_f0(set_f0), .set_e0(set_e0), .wr_out(wr_out),
-    .count_done(count_done), .clean(clean),
+    .irq(count_done), .wait_idle(wait_idle), .idle(idle), .clean(clean),
     .rx_done(rx_done), .comp_err(comp_err), .is_f0(is_f0), .is_e0(is_e0),
-    .valid_i(valid_i), .comp_done(comp_done), .out_RX(out_RX)
+    .valid_i(valid_i), .done_t(done_t), .out_RX(out_RX)
   );
 
 endmodule

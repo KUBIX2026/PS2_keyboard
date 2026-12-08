@@ -29,6 +29,10 @@ Discarded input sections
  .text.puts     0x00000000       0x2c /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
  .text.print_dec
                 0x00000000       0xa0 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
+ .rodata.print_hex_digits.str1.4
+                0x00000000       0x11 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
+ .text.print_hex_digits
+                0x00000000       0x64 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
  .text.print_hex
                 0x00000000        0xc /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
  .comment       0x00000000       0x27 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
@@ -60,58 +64,56 @@ BRAM             0x00000000         0x00001000         xrw
 Linker script and memory map
 
 
-.text           0x00000000      0x30d
+.text           0x00000000      0x380
  *(.text.start)
  .text.start    0x00000000       0x34 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/ps2_start.o
                 0x00000000                _start
  *(.text .text.*)
  .text.ps2_irq  0x00000034       0xec /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
  .text.startup.main
-                0x00000120       0xc0 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+                0x00000120      0x12c /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
                 0x00000120                main
  .text.print_string
-                0x000001e0       0x38 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
-                0x000001e0                print_string
- .text.print_hex_digits
-                0x00000218       0x64 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
-                0x00000218                print_hex_digits
+                0x0000024c       0x38 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
+                0x0000024c                print_string
  .text.hw_ps2_buttons
-                0x0000027c       0x10 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(hwps2.o)
-                0x0000027c                hw_ps2_buttons
- .text          0x0000028c       0x58 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(uart.o)
-                0x0000028c                putchar
-                0x000002b4                getchar
+                0x00000284       0x10 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(hwps2.o)
+                0x00000284                hw_ps2_buttons
+ .text          0x00000294       0x58 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(uart.o)
+                0x00000294                putchar
+                0x000002bc                getchar
  *(.rodata .rodata.* .srodata .srodata.*)
  .rodata.main.str1.4
-                0x000002e4       0x29 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
-                                 0x17 (size before relaxing)
- .rodata.print_hex_digits.str1.4
-                0x0000030d        0x0 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/libfemtorv.a(print.o)
-                                 0x11 (size before relaxing)
+                0x000002ec       0x74 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+                                 0x37 (size before relaxing)
+ .rodata.str1.4
+                0x00000360        0x0 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+                                 0x3c (size before relaxing)
+ .rodata.names.0
+                0x00000360       0x20 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
 
-.rela.dyn       0x00000310        0x0
+.rela.dyn       0x00000380        0x0
  .rela.text.start
-                0x00000310        0x0 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/ps2_start.o
+                0x00000380        0x0 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/ps2_start.o
 
-.data           0x0000030d        0x3
-                0x00000310                        . = ALIGN (0x4)
- *fill*         0x0000030d        0x3 
+.data           0x00000380        0x0
+                0x00000380                        . = ALIGN (0x4)
  *(.data .data.* .sdata .sdata.*)
 
-.bss            0x00000310       0x1c
-                0x00000310                        . = ALIGN (0x4)
-                0x00000310                        __bss_start = .
+.bss            0x00000380       0x1c
+                0x00000380                        . = ALIGN (0x4)
+                0x00000380                        __bss_start = .
  *(.bss .bss.* .sbss .sbss.*)
- .bss.previous  0x00000310        0x1 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
- *fill*         0x00000311        0x3 
- .bss.lost      0x00000314        0x4 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
- .bss.tail      0x00000318        0x1 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
- .bss.head      0x00000319        0x1 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
- *fill*         0x0000031a        0x2 
- .bss.events    0x0000031c       0x10 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+ .bss.previous  0x00000380        0x1 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+ *fill*         0x00000381        0x3 
+ .bss.lost      0x00000384        0x4 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+ .bss.tail      0x00000388        0x1 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+ .bss.head      0x00000389        0x1 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
+ *fill*         0x0000038a        0x2 
+ .bss.events    0x0000038c       0x10 /home/redento/Escritorio/6to semestre/Lab digital/ps2_keyboard.v/Verilog/FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/build/nano9k_ps2/firmware/test_ps2.o
  *(COMMON)
-                0x0000032c                        . = ALIGN (0x4)
-                0x0000032c                        __bss_end = .
+                0x0000039c                        . = ALIGN (0x4)
+                0x0000039c                        __bss_end = .
                 0x00000001                        ASSERT ((__bss_end <= 0xf00), PS2 firmware leaves less than 256 bytes for the stack)
 
 /DISCARD/
