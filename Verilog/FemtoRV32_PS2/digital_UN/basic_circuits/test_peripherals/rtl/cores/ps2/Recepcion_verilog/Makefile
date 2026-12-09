@@ -1,8 +1,12 @@
 TARGET = RX_PS2
 OBJS   = controlRX_PS2.v datapathRX_PS2.v controlTIMEOUT_PS2.v datapathTIMEOUT_PS2.v TIMEOUT_PS2.v RX_PS2.v
 
-.PHONY: sim wave synth sim_post_syn svg clean
+.PHONY: sim sim_nowave wave synth sim_post_syn svg clean
 sim:
+	iverilog -g2012 -DBENCH -s $(TARGET)_TB -o a.out $(TARGET)_TB.v $(OBJS)
+	vvp a.out
+
+sim_nowave:
 	iverilog -g2012 -DBENCH -s $(TARGET)_TB -o a.out $(TARGET)_TB.v $(OBJS)
 	vvp a.out
 

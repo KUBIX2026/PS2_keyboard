@@ -8,11 +8,14 @@
 //   COMP_PAR  : comprueba XOR de trama igual a cero       -> ok_2
 //   CONTADOR  : contador descendente BIT_COUNT (11 -> 0) -> dec con dec_sh
 //   COMP_BIT  : comparador de bits (BIT_COUNT == 0?)     -> ok_1
+//   LISTO     : contador de reposo del bus (CLK=1 y DATA=1 seguidos) y sus
+//               comparadores                               -> listo, reposo
 //
 // Trama PS/2: start + data[8] + paridad + stop (11 bits).
 // data_rx = 8 bits de datos (sr[8:1]).
 //============================================================================
-module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx , ok_1 , ok_2 , comp11 );
+module datapathRX_PS2 #( parameter AV = 2700 )
+( clk , rst , rst_dp , dec_sh , load , data_ps2 , clk_ps2 , data_rx , ok_1 , ok_2 , comp11 , listo , reposo );
 
  input clk;
  input rst;         // reset global (borra el dato retenido data_hold)
@@ -20,11 +23,14 @@ module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx ,
  input dec_sh;
  input load;        // pulso del control: capturar data_rx (trama valida, DONE)
  input data_ps2;
+ input clk_ps2;     // para detectar el bus en reposo (CLK=1 y DATA=1)
 
  output [7:0] data_rx;
  output ok_1;
  output ok_2;
  output comp11;   // BIT_COUNT == 11 (COMP_BIT11): ninguna trama en curso
+ output listo;    // bus en alto estable >= T_LISTO ciclos (listo para recibir)
+ output reposo;   // bus en alto estable >= T_REPOSO ciclos (reposo largo)
 
  // data_IN : registro de desplazamiento. Al final: sr[0] = start,
  // sr[8:1] = datos, sr[9] = paridad, sr[10] = stop.
@@ -53,6 +59,35 @@ module datapathRX_PS2( clk , rst , rst_dp , dec_sh , load , data_ps2 , data_rx ,
      parity <= parity ^ data_ps2;           // XOR de los 11 bits
    end
  end
+
+ //--------------------------------------------------------------------------
+ // LISTO : el bus esta listo para recibir cuando CLK y DATA estan los dos en
+ // alto. El contador cuenta ciclos consecutivos con ambos en alto y se pone a
+ // cero en cuanto uno baja. No lo limpia rst_dp (lo limpia solo el reset).
+ //   T_LISTO  : confirmacion corta; se usa tras una trama buena.
+ //   T_REPOSO : AV ciclos (> fase legal mas larga, AV/2): el teclado dejo de
+ //              enviar. Se exige tras un error, para no re-armar a mitad de
+ //              una trama que el teclado sigue enviando.
+ //--------------------------------------------------------------------------
+ localparam T_LISTO  = 4;
+ localparam T_REPOSO = AV;
+ localparam IW       = $clog2(T_REPOSO + 1);
+
+ reg [IW-1:0] idle_cnt;
+ initial idle_cnt = T_LISTO;
+
+ // Tras el reset el bus se da por listo (si CLK y DATA estan en alto).
+ always @(posedge clk) begin
+   if (rst)
+     idle_cnt <= T_LISTO;
+   else if (!(clk_ps2 && data_ps2))
+     idle_cnt <= 0;
+   else if (idle_cnt != T_REPOSO)
+     idle_cnt <= idle_cnt + 1'b1;
+ end
+
+ assign listo  = (idle_cnt >= T_LISTO);
+ assign reposo = (idle_cnt == T_REPOSO);
 
  // COMP_BIT : BIT_COUNT == 0?
  assign ok_1 = (bit_count == 4'd0);

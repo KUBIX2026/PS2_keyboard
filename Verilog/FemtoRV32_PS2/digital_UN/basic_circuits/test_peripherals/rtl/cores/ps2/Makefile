@@ -32,7 +32,7 @@ SIM_FLAGS = -g2012 -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27
 BUILD_DIR = build
 WAVES ?= 1
 
-.PHONY: all sim sim_per synth synth_per sim_post_syn sim_post_syn_per wave wave_per svg svg_per clean
+.PHONY: all sim sim_rx sim_timeout sim_timeout_real sim_per synth synth_per sim_post_syn sim_post_syn_per wave wave_per svg svg_per clean
 
 all: sim
 
@@ -48,6 +48,24 @@ $(BUILD_DIR)/$(PER_TB).vvp: $(PER_TB).v $(PER_OBJS) Makefile | $(BUILD_DIR)
 sim: $(BUILD_DIR)/$(TARGET).vvp
 	cd $(BUILD_DIR) && $(VVP) $(TARGET).vvp
 	@if [ "$(WAVES)" = "1" ]; then $(GTKWAVE) $(BUILD_DIR)/$(TARGET)_TB.vcd & fi
+
+# Receptor solo: bit a bit, bus listo y corte por timeout (AV = 40).
+sim_rx:
+	$(MAKE) -C $(RX_DIR) sim_nowave
+
+# Watchdog por bit en el flujo completo: AV = 36 (tiempos comprimidos) y
+# AV = 2700 (27 MHz, teclado de 10 kHz; ~16.7 kHz rapido).
+TIMEOUT_TB = $(FLOW_DIR)/PS2_FLUJO_timeout_TB.v
+
+sim_timeout: | $(BUILD_DIR)
+	$(IVERILOG) $(SIM_FLAGS) -s PS2_FLUJO_timeout_TB -o $(BUILD_DIR)/timeout.vvp $(TIMEOUT_TB) $(OBJS)
+	cd $(BUILD_DIR) && $(VVP) timeout.vvp
+
+sim_timeout_real: | $(BUILD_DIR)
+	$(IVERILOG) $(SIM_FLAGS) -s PS2_FLUJO_timeout_TB \
+	  -P PS2_FLUJO_timeout_TB.AV=2700 -P PS2_FLUJO_timeout_TB.P_FAST=1620 \
+	  -o $(BUILD_DIR)/timeout_real.vvp $(TIMEOUT_TB) $(OBJS)
+	cd $(BUILD_DIR) && $(VVP) timeout_real.vvp
 
 sim_per: $(BUILD_DIR)/$(PER_TB).vvp
 	cd $(BUILD_DIR) && $(VVP) $(PER_TB).vvp
