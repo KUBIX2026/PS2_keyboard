@@ -9,6 +9,7 @@ module controlPS2_FLUJO(
   input  idx_valid,
   input  valid_i,
   input  rx_complete,   // "done" del sistema (del COMP_DONE del datapath)
+  input  idle,          // WAIT_IDLE: 1 cuando la linea lleva ~100us en reposo
 
   output rst_dp,
   output load_rx,
@@ -25,6 +26,7 @@ module controlPS2_FLUJO(
   localparam VALID_i    = 3'd4;
   localparam SALIDA_NES = 3'd5;
   localparam DONE       = 3'd6;
+  localparam WAIT_IDLE  = 3'd7;   // espera el hueco de reposo tras un error
 
   reg [2:0] state;
 
@@ -44,7 +46,9 @@ module controlPS2_FLUJO(
       case (state)
         START:      state <= RX;
         RX:         if (rx_done) state <= COMP_ERR;
-        COMP_ERR:   if (comp_err) state <= RX;
+        // Trama con error -> espera el hueco de reposo (WAIT_IDLE) antes de
+        // reintentar, para no reenganchar a mitad de la siguiente trama.
+        COMP_ERR:   if (comp_err) state <= WAIT_IDLE;
                     else          state <= ID_TRAMA;
         ID_TRAMA:   if (is_f0 || is_e0) state <= RX;   // prefijo (F0/E0) -> RX
                     else                state <= VALID_i;
@@ -52,6 +56,9 @@ module controlPS2_FLUJO(
                     else         state <= RX;
         SALIDA_NES: state <= DONE;
         DONE:       if (rx_complete) state <= VALID_i;
+        // WAIT_IDLE: espera a que la linea lleve ~100us en reposo (idle=1)
+        // y recien entonces reinicia el protocolo (START da rst_dp).
+        WAIT_IDLE:  if (idle) state <= START;
         default:    state <= START;
       endcase
     end

@@ -137,12 +137,19 @@ module top_ps2_timeout_leds_TB;
     repeat (40) @(negedge clk27);
     verificar_leds(6'b000011, "Paridad invalida: A sigue, B no se activa");
 
+    // Tras el error la FSM pasa por WAIT_IDLE: deja las lineas en reposo
+    // >100us (2700 ciclos) para que 'idle' permita reintentar.
+    ps2_dat = 1'b1; ps2_clk = 1'b1;
+    repeat (3000) @(negedge clk27);
+
     // 4) Timeout: teclado detenido a mitad de trama. El watchdog de RX_PS2
     //    aborta; el flujo lo trata como error y los LEDs NO cambian.
     enviar_parcial(8'h42, 5);             // media trama de B y se detiene
     wait (uut.u_ps2_flujo.u_datapath.u_rx.error &&
           uut.u_ps2_flujo.u_datapath.rx_done);
-    repeat (300) @(negedge clk27);
+    // Reposo para que WAIT_IDLE libere y el flujo quede listo.
+    ps2_dat = 1'b1; ps2_clk = 1'b1;
+    repeat (3000) @(negedge clk27);
     verificar_leds(6'b000011, "Timeout: A sigue, B no se activa");
 
     $display("PASS: flujo PS/2 completo -> LEDs NES (make/break, errores, timeout)");
@@ -150,7 +157,7 @@ module top_ps2_timeout_leds_TB;
   end
 
   initial begin
-    #4000000;
+    #6000000;
     $fatal(1, "Tiempo de simulación agotado");
   end
 

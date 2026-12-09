@@ -111,8 +111,10 @@ module PS2_FLUJO_TIMEOUT_TB;
     // Espera a que el receptor dispare el aborto (done + error).
     wait (visto_abort);
     $display("[%0t] watchdog de RX_PS2 disparó el aborto", $time);
-    // Deja que el flujo procese el COMP_ERR y vuelva a RX.
-    repeat (200) @(negedge clk);
+    // Tras el error la FSM pasa por WAIT_IDLE: con las lineas ya en reposo,
+    // deja pasar >100us (2700 ciclos) para que 'idle' permita reintentar.
+    data_ps2 = 1'b1; clk_ps2 = 1'b1;
+    repeat (3000) @(negedge clk);
     verificar(8'h08, "Timeout no altera out_RX (B no se activó)");
 
     // 3) Recuperacion: el flujo sigue vivo y procesa otra tecla valida.

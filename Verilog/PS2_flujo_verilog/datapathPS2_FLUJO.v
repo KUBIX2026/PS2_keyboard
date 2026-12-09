@@ -7,7 +7,10 @@
 // prefijos de break (F0) y extendido (E0) entre bytes.
 module datapathPS2_FLUJO(
   input        clk,
-  input        rst,
+  input        rst,       // reinicio de RECEPCION (rst_dp: START/WAIT_IDLE).
+                          // NO borra el registro de botones NES.
+  input        rst_sys,   // reset GLOBAL del sistema (boton/POR): borra todo,
+                          // incluido out_RX, F0/E0 y el contador idle.
   input        data_ps2,
   input        clk_ps2,
   input        load_rx,
@@ -23,6 +26,7 @@ module datapathPS2_FLUJO(
   output       idx_valid,
   output       valid_i,
   output       rx_complete,   // "done" del sistema: recepcion completa (COMP_DONE)
+  output       idle,          // WAIT_IDLE: 1 cuando la linea lleva ~100us en reposo
   output [7:0] out_RX
 );
 
@@ -110,7 +114,9 @@ module datapathPS2_FLUJO(
   end
 
   always @(posedge clk) begin
-    if (rst) begin
+    if (rst_sys) begin
+      // Solo el reset GLOBAL borra el estado de botones; un reinicio de
+      // recepcion (rst_dp) NO debe perder las teclas ya presionadas.
       out_reg <= 8'h00;
       F0      <= 1'b0;
       E0      <= 1'b0;
@@ -149,7 +155,7 @@ module datapathPS2_FLUJO(
   reg [4:0] count_done_r;               // registro del contador (CONTADOR)
 
   always @(posedge clk) begin
-    if (rst || clear_done) begin
+    if (rst_sys || rst || clear_done) begin
       count_done_r <= DONE_INIT;        // recarga al valor inicial
     end else if (count_done) begin
       count_done_r <= count_done_r - 5'd1;   // decrementa
@@ -158,5 +164,30 @@ module datapathPS2_FLUJO(
 
   // 'rx_complete' = salida del COMP_DONE: recepcion completa (count_done == 0).
   assign rx_complete = (count_done_r == 5'd0);
+
+  //--------------------------------------------------------------------------
+  // WAIT_IDLE (bloque del diagrama flujo_idle.png): detecta el hueco de
+  // reposo entre tramas. PS/2 deja DATA y CLK en alto (reposo) entre teclas.
+  // idle_cnt cuenta ciclos de CLK_SYS mientras AMBAS lineas (ya sincronizadas
+  // y filtradas) esten en alto; si alguna baja, se reinicia. Cuando alcanza
+  // IDLE_CYCLES, 'idle' = 1: es seguro reiniciar el protocolo sin corrimiento.
+  //   IDLE_CYCLES ~ 100 us a 27 MHz = 2700 ciclos.
+  //--------------------------------------------------------------------------
+  localparam integer IDLE_CYCLES = 2700;    // ~100 us a 27 MHz
+  localparam integer IW          = 12;      // ancho: 2700 cabe en 12 bits
+
+  wire linea_reposo = data_sync[1] & clk_ps2_f;   // ambas lineas en alto
+
+  reg [IW-1:0] idle_cnt;
+  initial idle_cnt = {IW{1'b0}};
+
+  always @(posedge clk) begin
+    if (rst_sys || !linea_reposo)
+      idle_cnt <= {IW{1'b0}};               // actividad o reset global -> reinicia
+    else if (idle_cnt != IDLE_CYCLES[IW-1:0])
+      idle_cnt <= idle_cnt + 1'b1;          // cuenta mientras hay reposo
+  end
+
+  assign idle = (idle_cnt == IDLE_CYCLES[IW-1:0]);
 
 endmodule

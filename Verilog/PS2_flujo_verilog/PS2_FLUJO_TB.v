@@ -49,6 +49,17 @@ module PS2_FLUJO_TB;
     end
   endtask
 
+  // Mantiene las lineas en reposo (alto) el tiempo suficiente para que el
+  // bloque WAIT_IDLE active 'idle' (~100us = 2700 ciclos de clk). Tras un
+  // error de recepcion la FSM espera este hueco antes de reintentar.
+  task esperar_reposo;
+    begin
+      data_ps2 = 1'b1;
+      clk_ps2  = 1'b1;
+      repeat (3000) @(negedge clk);
+    end
+  endtask
+
   task verificar;
     input [7:0] esperado;
     input [8*40-1:0] caso;
@@ -129,6 +140,8 @@ module PS2_FLUJO_TB;
     enviar_byte(8'hF0);
     enviar_trama(8'h42, 1'b0, 1'b1, 1'b1);
     verificar(8'hFF, "Paridad invalida: B sigue presionado");
+    // Tras el error la FSM pasa por WAIT_IDLE: dar el hueco de reposo.
+    esperar_reposo;
     enviar_trama(8'h42, 1'b0, 1'b0, 1'b0);
     verificar(8'hFD, "Paridad valida con parada en cero: B se suelta");
     enviar_trama(8'h42, 1'b1, 1'b0, 1'b1);
