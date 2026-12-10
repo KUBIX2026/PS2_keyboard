@@ -1,24 +1,4 @@
-//============================================================================
-// controlRX_PS2 : control del receptor, bit a bit.
-//
-// Entradas : CLK_PS2, OK_1 (BIT_COUNT = 0), OK_2 (trama valida),
-//            LISTO (bus en alto >= T_LISTO), REPOSO (bus en alto >= T_REPOSO),
-//            TOUT (watchdog por bit).
-// Salidas  : RST_DP, DEC_SH, LOAD, ERROR, DONE.
-//
-// START es ademas el estado de "bus listo": el datapath se mantiene limpio y
-// la FSM solo arma la recepcion (NEG_CLK) cuando CLK y DATA estan los dos en
-// alto de forma estable (LISTO). Tras cortar una trama por TOUT se exige el
-// reposo largo (REPOSO) para no re-armar a mitad de una trama que el teclado
-// sigue enviando (evita el desfase de la trama respecto del reloj). Una trama
-// que llega completa (11 flancos) pero invalida (paridad/formato) sigue
-// alineada con el reloj y solo exige LISTO.
-//
-// En NEG_CLK y POS_CLK (espera de cada flanco) un TOUT corta la trama en ese
-// instante: ST_ERROR (limpia el datapath) -> DONE (error = 1) -> START.
-//============================================================================
-module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , listo , reposo , tout ,
-                      rst_dp , dec_sh , load , error , done );
+module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , comp11 , tout , rst_dp , dec_sh , load , error , done );
 
  input clk;
  input rst;
@@ -26,15 +6,15 @@ module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , listo , rep
  input clk_ps2;
  input ok_1;
  input ok_2;
- input listo;    // CLK y DATA en alto, estables (>= T_LISTO ciclos)
- input reposo;   // CLK y DATA en alto, estables (>= T_REPOSO ciclos)
- input tout;     // un bit tardo demasiado: abortar la trama en curso
+ input comp11;   // BIT_COUNT == 11: ninguna trama en curso
+ input tout;     // timeout (FSM paralela): abortar la trama en curso
 
  output reg rst_dp;
  output reg dec_sh;
  output     load;    // pulso COMBINACIONAL: capturar data_rx (trama valida)
  output reg error;
  output reg done;
+
 
  parameter START     = 3'b000;
  parameter NEG_CLK   = 3'b001;
@@ -46,7 +26,6 @@ module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , listo , rep
  parameter DONE      = 3'b111;
 
  reg [2:0] state;
- reg       resync;   // 1 tras un TOUT: exigir REPOSO antes de re-armar
 
  initial begin
   rst_dp = 0;
@@ -54,7 +33,6 @@ module controlRX_PS2( clk , rst , data_ps2 , clk_ps2 , ok_1 , ok_2 , listo , rep
   error  = 0;
   done   = 0;
   state  = 0;
-  resync = 0;
  end
 
  // load COMBINACIONAL: se activa SOLO en COMP_PAR con trama valida. Asi el
@@ -69,37 +47,29 @@ always @(posedge clk) begin
       dec_sh <= 0;
       error  <= 0;
       done   <= 0;
-      resync <= 0;
     end else begin
     case(state)
 
-      // START: datapath limpio y espera de bus listo (CLK=1 y DATA=1).
       START:begin
         rst_dp <= 1;
         dec_sh <= 0;
         error  <= 0;
         done   <= 0;
-        if (resync ? reposo : listo) begin
-          resync <= 0;
-          state  <= NEG_CLK;
-        end else
-          state  <= START;
+        state  <= NEG_CLK;
       end
 
-      // NEG_CLK: espera el flanco de bajada. Si ya hay una trama en curso y
-      // el CLK no baja a tiempo (TOUT), se aborta de inmediato.
       NEG_CLK: begin
         rst_dp <= 0;
         dec_sh <= 0;
         done   <= 0;
-        if (tout) begin
-          error  <= 1;
-          rst_dp <= 1;          // limpia el datapath en este mismo instante
-          resync <= 1;
-          state  <= ST_ERROR;
+        // Timeout con una trama a medias: se aborta por ST_ERROR -> DONE ->
+        // START (error=1, done=1). !rst_dp evita re-abortar justo al reiniciar.
+        if(tout && !comp11 && !rst_dp) begin
+          error <= 1;
+          state <= ST_ERROR;
         end else begin
           error <= 0;
-          if (clk_ps2)
+          if(clk_ps2 || tout)
             state <= NEG_CLK;
           else
             state <= DEC_SH;
@@ -114,19 +84,16 @@ always @(posedge clk) begin
         state  <= POS_CLK;
       end
 
-      // POS_CLK: espera el flanco de subida, con el mismo corte por TOUT.
       POS_CLK: begin
         rst_dp <= 0;
         dec_sh <= 0;
         done   <= 0;
-        if (tout) begin
-          error  <= 1;
-          rst_dp <= 1;
-          resync <= 1;
-          state  <= ST_ERROR;
+        if(tout && !comp11) begin
+          error <= 1;
+          state <= ST_ERROR;
         end else begin
           error <= 0;
-          if (clk_ps2)
+          if(clk_ps2)
             state <= COMP_BITC;
           else
             state <= POS_CLK;
@@ -154,15 +121,15 @@ always @(posedge clk) begin
           error <= 0;
           state <= DONE;
         end else begin
-          error <= 1;     // trama completa pero invalida: sigue alineada, no
-          state <= ST_ERROR; // hace falta reposo largo (solo tras un TOUT)
+          error <= 1;
+          state <= ST_ERROR;
         end
       end
 
       ST_ERROR: begin
         rst_dp <= 0;
         dec_sh <= 0;
-        error  <= 1;       // mantiene el error (paridad/formato o timeout)
+        error  <= 1;       // mantiene el error marcado en COMP_PAR
         done   <= 0;
         state  <= DONE;
       end

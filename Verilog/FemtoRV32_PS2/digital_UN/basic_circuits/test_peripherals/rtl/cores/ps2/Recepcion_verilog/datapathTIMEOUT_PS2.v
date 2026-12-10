@@ -1,15 +1,11 @@
 //============================================================================
 // datapathTIMEOUT_PS2 : bloque TIMEOUT (T_COUNT--) y COMP_TCOUNT (T_COUNT=0?)
 //
-//   WATCHDOG POR BIT: T_MAX = AV * PERIODOS ciclos de clk entre dos flancos
-//   consecutivos de CLK_PS2 (la FSM recarga el contador en cada flanco).
-//
-//   AV = ciclos de clk por periodo del reloj PS/2 mas lento. Con 27 MHz y
-//   10 kHz: AV = 2700. Cada fase (CLK en bajo o en alto) dura como maximo
-//   medio periodo (1350 ciclos = 50 us), asi que con PERIODOS = 1 el limite
-//   (2700 ciclos = 100 us) es el doble de la fase legal mas larga.
+//   T_MAX = AV * PERIODOS ciclos de clk.  AV = ciclos de clk por periodo del
+//   reloj PS/2. Con 27 MHz y el teclado mas lento (10 kHz): AV = 2700, y con
+//   12 periodos T_MAX = 32400 (1.2 ms; la trama dura ~1.05 ms a 10 kHz).
 //============================================================================
-module datapathTIMEOUT_PS2 #( parameter AV = 2700, parameter PERIODOS = 1 )
+module datapathTIMEOUT_PS2 #( parameter AV = 2700, parameter PERIODOS = 12 )
 ( clk , rst , rst_t , dec_t , comp_tcount );
 
  input  clk;
