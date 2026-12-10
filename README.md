@@ -1,9 +1,8 @@
 # Implementación en Verilog del periférico PS/2
 
-**Electrónica Digital 1 · Universidad Nacional de Colombia**
-Proyecto: consola de videojuegos retro sobre FPGA (SoC RISC-V FemtoRV32, Tang Nano 9K).
+# Funcion dentro del proyecto
+El driver PS2 desarrollado en este respositorio cumple la funcion de comunicar la FPGA usada en el proyecto KUBIX2026 con teclados regidos bajo el protocolo de comunicacion PS2, para este fin el driver se encargara de recibir los scan (host y teclado) y trabajara como un traductor capaz de extraer y formatear nuevamente al lenguaje adecuado para que el receptor sea capaz de procesar la informacion.
 
-Este directorio contiene la implementación en hardware del periférico de **teclado PS/2**: el circuito que recibe los bytes que envía el teclado, los interpreta y entrega al procesador el estado de ocho botones, equivalentes a los de un control NES (A, B, Select, Start, Arriba, Abajo, Izquierda, Derecha). También contiene la integración del periférico en el SoC, el firmware que lo usa y las demos en placa.
 
 ## Índice
 
