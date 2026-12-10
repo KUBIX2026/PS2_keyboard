@@ -13,6 +13,7 @@ static uint8_t released_now;
 static volatile uint8_t irq_prev;             /* ultimo estado visto por la ISR */
 static volatile uint8_t latch_pressed;        /* bordes capturados por la ISR */
 static volatile uint8_t latch_released;
+static input_callback_fn volatile callback;   /* NULL = sin callback */
 
 #ifdef __riscv
 /* Seccion critica contra la ISR. La interrupcion queda retenida mientras
@@ -80,12 +81,27 @@ int input_is_down(uint8_t mask)
 int input_was_pressed(uint8_t mask)  { return (pressed_now & mask) != 0; }
 int input_was_released(uint8_t mask) { return (released_now & mask) != 0; }
 
+void input_set_callback(input_callback_fn fn)
+{
+    uint32_t sr = irq_off();
+    callback = fn;
+    irq_restore(sr);
+}
+
 void input_irq_sample(void)
 {
     uint8_t now = read_source();
-    latch_pressed  |= (uint8_t)(now & ~irq_prev);
-    latch_released |= (uint8_t)(~now & irq_prev);
+    uint8_t prev = irq_prev;
+    if (now == prev)                       /* repeticion de una tecla: no hay cambio */
+        return;
+    uint8_t up   = (uint8_t)(now & ~prev);
+    uint8_t down = (uint8_t)(~now & prev);
+    latch_pressed  |= up;
+    latch_released |= down;
     irq_prev = now;
+    input_callback_fn cb = callback;
+    if (cb)
+        cb(up, down, now);
 }
 
 #ifdef __riscv

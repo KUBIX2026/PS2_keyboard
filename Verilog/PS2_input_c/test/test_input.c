@@ -11,6 +11,17 @@ uint8_t hw_ps2_buttons(void) { return mock; }
 static uint8_t other;
 static uint8_t other_source(void) { return other; }
 
+static int cb_calls;
+static uint8_t cb_pressed, cb_released, cb_held;
+static int cb_total_calls;
+static uint8_t cb_acc_pressed, cb_acc_released;
+static void on_change(uint8_t p, uint8_t r, uint8_t h)
+{
+    ++cb_calls; ++cb_total_calls;
+    cb_pressed = p; cb_released = r; cb_held = h;
+    cb_acc_pressed |= p; cb_acc_released |= r;
+}
+
 static int fails;
 #define CHECK(cond, msg) do { if (!(cond)) { ++fails; printf("FALLA: %s (linea %d)\n", msg, __LINE__); } } while (0)
 #define EXPECT(h, p, r, msg) do { \
@@ -106,7 +117,47 @@ int main(void)
         m_press = m_rel = 0;
     }
 
-    if (fails == 0) printf("PASS: input (estado, bordes, mascaras, fuentes, ISR, aleatoria)\n");
+    /* 11. callback: una llamada por cambio real, nunca por repeticiones */
+    mock = 0; input_set_callback(NULL); input_init(); input_update();
+    input_set_callback(on_change);
+    cb_calls = 0;
+    mock = INPUT_A; input_irq_sample();
+    CHECK(cb_calls == 1 && cb_pressed == INPUT_A && cb_released == 0 && cb_held == INPUT_A, "callback al presionar");
+    for (int k = 0; k < 5; ++k) input_irq_sample();            /* repeticiones: mismo estado */
+    CHECK(cb_calls == 1, "las repeticiones no llaman al callback");
+    mock = INPUT_A | INPUT_UP; input_irq_sample();
+    CHECK(cb_calls == 2 && cb_pressed == INPUT_UP && cb_released == 0 && cb_held == (INPUT_A | INPUT_UP), "callback: se suma Arriba");
+    mock = INPUT_UP | INPUT_B; input_irq_sample();             /* suelta A y presiona B a la vez */
+    CHECK(cb_calls == 3 && cb_pressed == INPUT_B && cb_released == INPUT_A && cb_held == (INPUT_UP | INPUT_B), "un solo callback con presionada y soltada");
+    mock = 0; input_irq_sample();
+    CHECK(cb_calls == 4 && cb_pressed == 0 && cb_released == (INPUT_UP | INPUT_B) && cb_held == 0, "callback al soltar todo");
+    input_update();                                            /* el callback no altera los bordes del update */
+    CHECK(input_was_pressed(INPUT_A | INPUT_UP | INPUT_B) && input_was_released(INPUT_A | INPUT_UP | INPUT_B), "update sigue viendo los bordes");
+    input_set_callback(NULL);
+    cb_calls = 0; mock = INPUT_START; input_irq_sample();
+    CHECK(cb_calls == 0, "sin callback no se llama");
+    mock = 0; input_irq_sample(); input_update();
+
+    /* 12. aleatoria con callback: las llamadas acumulan exactamente los bordes */
+    mock = 0; input_set_callback(NULL); input_init(); input_update();
+    input_set_callback(on_change);
+    srand(99);
+    last = 0; cb_total_calls = 0;
+    int changes = 0;
+    for (int step = 0; step < 200000; ++step) {
+        uint8_t nv = (uint8_t)(last ^ ((rand() % 3 == 0) ? 0 : (1u << (rand() % 8))));  /* 1/3 repeticiones */
+        if (nv != last) ++changes;
+        m_press = (uint8_t)(nv & ~last); m_rel = (uint8_t)(~nv & last);
+        cb_calls = 0; cb_acc_pressed = cb_acc_released = 0;
+        last = nv; mock = nv; input_irq_sample();
+        if (cb_calls > 1 || cb_acc_pressed != m_press || cb_acc_released != m_rel || (cb_calls && cb_held != nv)) {
+            ++fails; printf("FALLA callback aleatorio paso %d\n", step); break;
+        }
+    }
+    CHECK(cb_total_calls == changes, "una llamada por cada cambio real, ninguna por repeticion");
+    input_set_callback(NULL);
+
+    if (fails == 0) printf("PASS: input (estado, bordes, mascaras, fuentes, ISR, callback, aleatorias)\n");
     else            printf("FALLAS: %d\n", fails);
     return fails != 0;
 }

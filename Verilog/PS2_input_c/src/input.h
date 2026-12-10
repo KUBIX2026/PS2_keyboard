@@ -54,10 +54,28 @@ int input_was_released(uint8_t mask); /* 1 si ALGUN boton de mask se solto desde
  * pulsacion mas corta que un cuadro (presionar y soltar entre dos updates)
  * no se ve. Con ella cada cambio se registra y llega al siguiente update.
  *
+ * El periferico PS/2 levanta la interrupcion con CADA tecla aceptada, tambien
+ * con las repeticiones de una tecla mantenida (el teclado reenvia su codigo).
+ * input_irq_sample() filtra eso en software: solo cuenta y avisa cuando el
+ * estado de los botones CAMBIA realmente.
+ *
  * input_irq_sample() es lo que hace la ISR; se expone por si el programa ya
  * tiene su propia rutina de interrupcion y prefiere llamarla desde alli.
  */
 void input_irq_sample(void);
+
+/*
+ * Callback por cambio de estado. Se llama desde la interrupcion, UNA vez por
+ * cada cambio real de los botones (nunca por repeticiones), con:
+ *   pressed  : botones que acaban de presionarse
+ *   released : botones que acaban de soltarse
+ *   held     : estado de todos los botones despues del cambio
+ * Corre DENTRO de la interrupcion: debe ser corta (anotar un evento, activar
+ * un indicador). No imprimir, no esperar y no llamar a input_update() desde alli.
+ * NULL desactiva el callback.
+ */
+typedef void (*input_callback_fn)(uint8_t pressed, uint8_t released, uint8_t held);
+void input_set_callback(input_callback_fn fn);
 #ifdef __riscv
 void input_irq_enable(void);   /* instala la ISR (mtvec) y habilita interrupciones */
 #endif
