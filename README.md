@@ -1,7 +1,7 @@
 # Implementación en Verilog del periférico PS/2
 
 # Funcion dentro del proyecto
-El driver PS2 desarrollado en este respositorio cumple la funcion de comunicar la FPGA usada en el proyecto KUBIX2026 con teclados regidos bajo el protocolo de comunicacion PS2, para este fin el driver se encargara de recibir los scan (host y teclado) y trabajara como un traductor capaz de extraer y formatear nuevamente al lenguaje adecuado para que el receptor sea capaz de procesar la informacion.
+El driver PS2 desarrollado en este respositorio cumple la funcion de comunicar la CPU usada en el proyecto KUBIX2026 con teclados regidos bajo el protocolo de comunicacion PS2 de manera que estos dispositivos puedan trabajar como controles siguiendo el mismo formato usado en los demas perifericos que hacen parte del proyecto (control de nes y mouse), para este fin el driver se encargara de recibir los scan codes de parte del teclado (instrucciones del teclado expresadas en valores de bits), filtrar las teclas que equivalen a cada boton del mando de nes, integrarlos a un flujo general que permita el manejo adecuado de posibles errores e integrar su comunicacion con la cpu de manera que esta pueda acceder a los datos recibidos para ser expresados en acciones dentro del juego.
 
 
 ## Índice
@@ -22,16 +22,15 @@ El driver PS2 desarrollado en este respositorio cumple la funcion de comunicar l
 
 ## 1. Qué hace el periférico
 
-El teclado envía cada tecla como una o varias tramas serie de 11 bits por las líneas `CLK_PS2` y `DATA_PS2` (ver [`/Protocolo_PS2.md`](/Protocolo_PS2.md)). El periférico:
+El teclado en todas sus variantes representa cada una de sus teclas como tramas serie de 11 bits, estas son enviadas por las lineas fisicas  `CLK_PS2` y `DATA_PS2` (ver [`/Protocolo_PS2.md`](/Protocolo_PS2.md)). El periférico con estos datos realiza un procesamiento por medio del cula procesa los datos y los vuelve leibles para el cpu y la logica programable, para esto:
 
-1. **Sincroniza y filtra** las líneas del bus, que son asíncronas respecto al reloj de la FPGA (27 MHz) frecuencia que se pudo confirmar en un datasheet y de nuevo al presentarse una serie de errores en las pruebas que se realizaron en el espacio designado en clase.
-2. **Recibe** cada trama: desplaza los bits, acumula la paridad y comprueba que sea impar.
-3. **Identifica** el byte recibido: si es un prefijo (`F0` break, `E0` extendido) o un código de tecla del mapa de la consola.
-4. **Actualiza** el registro de botones `out_RX[7:0]`: el bit del botón queda en `1` al presionar la tecla (*make*) y en `0` al soltarla (*break*, precedido por `F0`).
-5. **Avisa al procesador** con una señal de interrupción de 30 ciclos cuando cambia el estado.
-6. **Se protege** de tramas incompletas con un temporizador de vigilancia (*watchdog*) que aborta la recepción si el teclado deja de transmitir a mitad de trama.
+1. **Guarda y comprueba**: El driver se encarga de leer las líneas del bus, guardandolas en una trama siguiendo los flancos de bajada, (esto sucede en RX_ps2.v).
+2. **Identifica**: Recibida la trama por medio de un switch case se filtra lo recibido para solamente enviar los scan codes que representan los botones del control.
+3. **envia siguiendo un formato establecido:** los datos son enviados en el registro de botones `out_RX[7:0]`, dentro de esta trama el bit de cada botón queda en `1` al presionar la tecla (*make*) y en `0` al soltarla (*break*, precedido por `F0`).
+4. **Detecta errores:** Por medio de la implementacion de un timeout el sistema es capaz de identificar glitches en el envio de las tramas para detenerlo a mitad de la recepcion y reiniciar para esperar el siguiente envio
+6. **Se integra a la cpu:**  Por medio de ps2_perip.v se exponen las salidas del flujo (done y RX_out) de manera que sean señales legibles para la cpu y desde SOC.v sea posible instanciarla y asignarle direcciones en memoria de manera que sean leibles por las funciones instanciables en hwps2.c
 
-**Mapa de botones** (índice de bit en `out_RX`) y teclas asignadas, según `ID_trama.v` y los diagramas de controles ([`/Imagenes/Controles.svg`](/Imagenes/Controles.svg) y [`/Imagenes/Controles_padNumerico.svg`](/Imagenes/Controles_padNumerico.svg)):
+**Mapa de botones:** Cada uno de los botones tiene su equivalente en tecla para el teclado numerico y alfanumerico, cada boton levanta una bandera (índice de bit en `out_RX`) y cuando se suelta la baja según `ID_trama.v`:
 
 | Bit | Botón | Teclas (set 2) |
 | :-: | :-- | :-- |
@@ -44,7 +43,7 @@ El teclado envía cada tecla como una o varias tramas serie de 11 bits por las l
 | 6 | Left | `1C` (A) · `71` (teclado numérico `.`) |
 | 7 | Right | `23` (D) · `74` (teclado numérico 6) |
 
-Las teclas del teclado numérico comparten código con teclas extendidas (por ejemplo `75` es el `8` del teclado numérico y también la flecha ↑ con prefijo `E0`). Por eso `ID_trama` solo acepta esos códigos cuando **no** viene precedido por `E0` dato igualmente visto en clase como curiosidad y error al tener problemas con la primera version del test de la responsibidad de las teclas.
+*Las teclas del teclado numérico comparten código con teclas extendidas (por ejemplo `75` es el `8` del teclado numérico y también la flecha ↑ con prefijo `E0`). Por eso `ID_trama` solo acepta esos códigos cuando **no** vienen precedidos por `E0` .
 
 ## 2. Arquitectura
 
