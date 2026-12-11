@@ -7,7 +7,7 @@ El driver PS2 desarrollado en este respositorio cumple la funcion de comunicar l
 ## Índice
 
 1. [Qué hace el periférico](#1-qué-hace-el-periférico)
-2. [Arquitectura](#2-arquitectura)
+2. [Arquitectura](#2-estructurade-archivos)
 3. [Estructura de archivos](#3-estructura-de-archivos)
 4. [Descripción de los módulos](#4-descripción-de-los-módulos)
 5. [Decisiones de diseño](#5-decisiones-de-diseño)
@@ -20,7 +20,7 @@ El driver PS2 desarrollado en este respositorio cumple la funcion de comunicar l
 
 ---
 
-## 1. Qué hace el periférico
+## 1. Funciones y arquitectura del periférico
 
 El teclado en todas sus variantes representa cada una de sus teclas como tramas serie de 11 bits, estas son enviadas por las lineas fisicas  `CLK_PS2` y `DATA_PS2` (ver [`/Protocolo_PS2.md`](/Protocolo_PS2.md)). El periférico con estos datos realiza un procesamiento por medio del cula procesa los datos y los vuelve leibles para el cpu y la logica programable, para esto:
 
@@ -45,68 +45,25 @@ El teclado en todas sus variantes representa cada una de sus teclas como tramas 
 
 *Las teclas del teclado numérico comparten código con teclas extendidas (por ejemplo `75` es el `8` del teclado numérico y también la flecha ↑ con prefijo `E0`). Por eso `ID_trama` solo acepta esos códigos cuando **no** vienen precedidos por `E0` .
 
-## 2. Arquitectura
-
-Hay tres niveles anidados, cada uno con su control y su camino de datos:
-
-| Nivel | Módulo | Función |
-| :-- | :-- | :-- |
-| Recepción | `RX_PS2` | Recibe una trama y entrega `data_rx`, `error`, `done` |
-| Identificación | `ID_trama` | Bloque combinacional: byte → prefijo o índice de botón |
-| Flujo principal | `PS2_FLUJO` | Coordina recepción, identificación y salida; mantiene `out_RX` |
-
-Sobre `PS2_FLUJO` se agrega, para el SoC, el envoltorio `peripheral_ps2`, que lo expone como registros mapeados en memoria con una interrupción (sección 7).
 
 ---
 
-## 3. Estructura de archivos
+## 2. Estructura de archivos
 
-### 3.1 Módulos y bancos de prueba (`Verilog/`)
+### 3.1 Carpetas y archivos para pruebas del driver dentro del flujo (`Verilog/integracion_principal/rtl/cores/ps2/`)
 
 | Archivo | Descripción |
 | :-- | :-- |
-| **`Recepcion_verilog/`** | **Receptor de tramas (teclado → host)** |
-| `RX_PS2.v` | Módulo superior del receptor: une el control y el camino de datos y combina el error de paridad con el de timeout |
-| `controlRX_PS2.v` | Máquina de estados de la recepción (8 estados) |
-| `datapathRX_PS2.v` | Camino de datos: registro de desplazamiento de 11 bits, acumulador de paridad, contador de bits, comparadores y *watchdog* de timeout |
-| `RX_PS2_TB.v` | Prueba de una trama válida y una con error de paridad |
-| `RX_PS2_TIMEOUT_TB.v` | Prueba del *watchdog* con temporización realista del teclado |
-| `estados.txt` | Codificación binaria de los estados de la FSM |
-| `Makefile` | `make sim`, `make sim_timeout`, `make sim_post_syn`, `make svg`, `make clean` |
-| `recepcion_watchdog.png` | Diagrama de la recepción con *watchdog* (flujo, camino de datos y FSM) |
-| `sintesis_multiplicador.html` | Página heredada de la plantilla del curso; **no corresponde al PS/2** |
-| **`IdentificarTrama_verilog/`** | **Identificación de trama** |
-| `ID_trama.v` | Bloque combinacional: reconoce `F0`, `E0` y asigna el índice (0–7) del botón |
-| `ID_trama_TB.v` | Banco de pruebas del bloque |
-| `id_trama.png` | Diagrama de flujo vigente de la identificación |
-| `IdentificarTramaFlujo.png`, `…V2.png`, `…V3.png` | Versiones anteriores del diagrama (historial) |
-| `Makefile` | `make sim` |
-| **`PS2_flujo_verilog/`** | **Flujo principal** |
-| `PS2_FLUJO.v` | Módulo superior del flujo (`clk`, `rst`, `data_ps2`, `clk_ps2` → `out_RX`) |
-| `controlPS2_FLUJO.v` | Máquina de estados del flujo |
-| `datapathPS2_FLUJO.v` | Camino de datos: sincronizador y filtro, `RX_PS2`, `ID_trama`, registros `F0`/`E0`/`i`, `SALIDA_NES` (en línea) y contador de la ventana `done` |
-| `PS2_FLUJO_TB.v` | Prueba del flujo completo (make/break, prefijo `E0`) |
-| `PS2_FLUJO_TIMEOUT_TB.v` | Prueba del flujo ante una trama incompleta |
-| `top_ps2_flujo.v` | Envoltorio para la FPGA: `out_RX` a los 6 LEDs integrados y 2 pines del *header* |
-| `tangnano9k.cst` | Restricciones de pines para `top_ps2_flujo` |
-| `flujo_ps2.png`, `image.png` | Diagramas del flujo principal (dos versiones del mismo diagrama) |
-| `Makefile` | `sim`, `sim_timeout`, `synth`, `load`, `flash` (ver sección 11 sobre `synth`) |
-| **`fpga_leds_timeout/`** | **Demo en placa: teclado → LEDs** |
-| `top_ps2_timeout_leds.v` | Conecta `PS2_FLUJO` a los LEDs mediante `leds_ctrl` |
-| `leds_ctrl.v` | Mapea los 8 botones a los 6 LEDs (A y B comparten pares de LEDs) |
-| `top_ps2_timeout_leds_TB.v` | Prueba del demo: cada botón, combinaciones, error de paridad y timeout |
-| `tangnano9k.cst` | Restricciones de pines del demo |
-| `top_ps2_timeout_leds.fs`, `.json`, `_pnr.json` | Bitstream y netlists generados |
-| `README.md` | Descripción de la demo |
-| `Makefile` | `sim`, `synth`, `load`, `flash` |
-| **`plantilla_periferico/`** | **Material de la plantilla del curso** |
-| `perip_test.v`, `hwmath.c`, `femtorv32.h` | Ejemplo de periférico y su *driver* (referencia) |
-| `hw_sw_flow.png`, `periph_block_diagram.png` | Diagramas explicativos de la plantilla |
-| `flujo_sw_hw.html`, `periferico_mapeado.html` | Páginas explicativas: del código C a la RAM y periférico mapeado en memoria |
+| **`Recepcion_verilog`** | Archivos propios de la recepcion del teclado, contiene la maquina de control de la recepcion (controlRX_PS2.v), su datapath (datapathRX_PS2.v), la maquina de control y datapath del timeout (controlTIMEOUT_ps2 y datapathTIMEOUT_PS2.v) y el top de la recepcion (RX_PS2.v) ademas de otros archivos para simulacion y prueba (testbench y makefile que permite la carga en la fpga)
+| **`IdentificarTrama_verilog/`** |Contiene el codigo encargado de filtrar las tramas (ID_trama.v) junto con su makefile y testbench|
+| **`/PS2_flujo_verilog/`** | contiene la maquina de control (controlPS2_FLUJO.v), datapath (datapahtPS2_FLUJO.v) y top del driver junto con archivos para pruebas (testbench del envio y timeout y el makefile para la carga en la fpga) |
+ **`/PS2_flujo_verilog/`** | contiene la maquina de control (controlPS2_FLUJO.v), datapath (datapahtPS2_FLUJO.v) y top del driver junto con archivos para pruebas (testbench del envio y timeout y el makefile para la carga en la fpga) |
+ **`perip_ps2.v`** | contiene la maquina de control (controlPS2_FLUJO.v), datapath (datapahtPS2_FLUJO.v) y top del driver junto con archivos para pruebas (testbench del envio y timeout y el makefile para la carga en la fpga) |
 
-### 3.2 Integración en el SoC (`Verilog/FemtoRV32_PS2/`)
 
-Paquete autocontenido, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN), con las dependencias necesarias para la Tang Nano 9K.
+### 3.2 Archivos para Integración (`Verilog/FemtoRV32_PS2/`)
+
+conjunto de archivos para la integracion con el resto del proyecto, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN)
 
 | Ruta (relativa a `digital_UN/basic_circuits/test_peripherals/`) | Descripción |
 | :-- | :-- |
