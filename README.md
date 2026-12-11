@@ -50,7 +50,7 @@ El teclado en todas sus variantes representa cada una de sus teclas como tramas 
 
 ## 2. Estructura de archivos
 
-### 3.1 Carpetas y archivos para pruebas del driver dentro del flujo (`Verilog/integracion_principal/rtl/cores/ps2/`)
+### 3.1 Carpetas y archivos para el flujo y pruebas de funciona del driver (`Verilog/integracion_principal/rtl/cores/ps2/`)
 
 | Archivo | Descripción |
 | :-- | :-- |
@@ -61,32 +61,18 @@ El teclado en todas sus variantes representa cada una de sus teclas como tramas 
  **`perip_ps2.v`** | contiene la maquina de control (controlPS2_FLUJO.v), datapath (datapahtPS2_FLUJO.v) y top del driver junto con archivos para pruebas (testbench del envio y timeout y el makefile para la carga en la fpga) |
 
 
-### 3.2 Archivos para Integración (`Verilog/FemtoRV32_PS2/`)
+### 3.2 Archivos para Integración (`Verilog/integracion_principal`)
 
-conjunto de archivos para la integracion con el resto del proyecto, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN)
+conjunto de archivos para la integracion con el resto del proyecto KUBIX, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN)
 
-| Ruta (relativa a `digital_UN/basic_circuits/test_peripherals/`) | Descripción |
+| Archivo |Descripcion|
 | :-- | :-- |
-| `rtl/cores/ps2/perip_ps2.v` | **Envoltorio del periférico** (`peripheral_ps2`): registros, lectura y señal de interrupción |
-| `rtl/cores/ps2/perip_ps2_TB.v` | Banco de pruebas del envoltorio |
-| `rtl/cores/ps2/PS2_flujo_verilog/`, `Recepcion_verilog/`, `IdentificarTrama_verilog/` | Copia del flujo, la recepción y la identificación usada por el SoC (**variante SoC**, ver sección 6) |
-| `rtl/cores/ps2/Recepcion_verilog/TIMEOUT_PS2.v`, `controlTIMEOUT_PS2.v`, `datapathTIMEOUT_PS2.v` | *Watchdog* como FSM paralela (solo en la variante SoC) |
-| `rtl/cores/ps2/ps2.v` | Controlador PS/2 de referencia (Milkymist, GPL); **no se usa** en el flujo |
-| `rtl/SOC.v` | SoC: CPU, RAM, UART, panel LED y el periférico PS/2; combina las interrupciones |
-| `rtl/soc_ps2_tang_nano_9k.v` | Módulo superior para la placa (reloj, reset, PS/2, UART) |
-| `rtl/ps2_tang_nano_9k.cst` | Pines de la placa para el SoC |
-| `rtl/soc_ps2_irq_TB.v` | Prueba del SoC completo: arranca el firmware, estimula el PS/2 y decodifica el pin TXD |
-| `rtl/Makefile` | Objetivos `sim_ps2_irq` y `build_tang_nano_9k_ps2` |
-| `rtl/cores/cpu/femtorv32_quark_un_irq.v` | CPU FemtoRV32 con interrupciones |
-| `rtl/cores/{uart,bram,bin2bcd,bcd2bin,test,Led_panel_AI_12bpp}/` | Otros periféricos y bloques del SoC base del curso |
-| `firmware/c/test_ps2.c` | **Programa de prueba**: ISR del PS/2, cola de eventos e impresión por UART |
-| `firmware/c/ps2_start.S`, `ps2_linker.ld` | Arranque y *linker script* del firmware PS/2 |
-| `firmware/c/libfemtorv/hwps2.c` | *Driver* del periférico (`hw_ps2_buttons`, `hw_ps2_done`) |
+| `rtl/cores/ps2/perip_ps2.v` | Envoltorio del periférico, se encarga de instanciar el top del driver, generar la interrupcion y exponer sus salidas (buttons y done) permitiendo la lectura por medio de sus posiciones de memoria, va acompañado de su makefile y testbench respectivos para pruebas|
+| `rtl/SOC.v` | Instancia el periferico y asigna sus direccion de memoria, junta las interupciones de los perifericos, define los pines que se usaran para cada entrada |
+| `firmware/c/libfemtorv/hwps2.c` | Driver en c, por medio funciones en c el programa entrega a la logica programable las salidas del flujo (`hw_ps2_buttons` (los botones presionados) y `hw_ps2_done`) |
 | `firmware/c/libfemtorv/include/peripheral_registers.h` | Mapa de registros (`PS2_BASE`, `PS2_BUTTONS`, `PS2_DONE`) |
 | `firmware/c/hello.c`, `test_printf.c`, `test_hwmath.c`, `panel_test.c`, `panel_start.S`, `panel_linker.ld`, `include/femtostdlib.h` | Programas de ejemplo y utilidades del SoC base del curso; no forman parte del PS/2 |
 | `firmware/firmware_words_src/` | Fuente (`firmware_words.cpp`) y binario del generador de HEX (Linux x86-64) |
-| `docs/*.html` | Documentación de la integración, el acceso al periférico y el mapeo en memoria |
-| `resultados/` | Resultado de una construcción: `soc_ps2_tang_nano_9k.fs` (bitstream), `firmware.hex`, `ps2.elf`, informe de temporización |
 
 ---
 
@@ -129,14 +115,6 @@ conjunto de archivos para la integracion con el resto del proyecto, basado en el
 | 111 | `DONE` | 0 | 0 | — | → `START` |
 
 El dato se **muestrea en el flanco de bajada** de `CLK_PS2` (estado `DEC_SH`, alcanzado al ver `clk_ps2 = 0`) y la FSM espera el flanco de subida (`POS_CLK`) antes de aceptar el siguiente bit. La captura de `data_rx` se hace en el flanco `COMP_PAR → DONE` (`load = state == COMP_PAR && OK_2`), de modo que el byte esté estable cuando se emite `done`.
-
-#### 4.1.2 *Watchdog* de timeout
-
-Si el teclado deja de generar reloj a mitad de trama, la FSM quedaría esperando indefinidamente. El *watchdog* mide el tiempo de **la trama completa**:
-
-- Un contador descendente `t_count` arranca al entrar el bit de start (`BIT_COUNT ≠ 11`) y decrementa en cada ciclo de `clk`, **sin reiniciarse en cada bit**. Entre tramas permanece recargado.
-- Si llega a 0 antes de terminar la trama, se aborta: se limpian el registro, la paridad y el contador, y se emite un pulso de `done` con `error = 1` y `data_rx = 0`.
-- Presupuesto: `T_COUNT = 14 · AV`, con `AV = f_FPGA / f_PS2 = 27 MHz / 12 kHz = 2250` ciclos por periodo del reloj PS/2. Resultan 31 500 ciclos ≈ 1,17 ms. Una trama de 11 bits a la frecuencia mínima del estándar (10 kHz) dura ≈ 1,1 ms, así que el margen es de **unos 6 %**. Si se usa un teclado más lento, hay que aumentar `AV` o el factor.
 
 ### 4.2 `ID_trama`: identificación del byte
 
