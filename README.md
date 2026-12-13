@@ -218,7 +218,7 @@ Los códigos del teclado numérico solo son válidos con `E0 = 0`. El Enter (`5A
 | `RX_TECLADO` + `COMP_ERR` | Instancia `RX_PS2`; guarda el byte y la bandera de error cuando llega `done` |
 | `ID_TRAMA` | Instancia `ID_trama` |
 | `VALID_i` | Comparador `i ≠ −1` (en el RTL, `i = 4'hF` significa "sin botón") |
-| `SALIDA_NES` | Registro `out_RX` y banderas `F0` y `E0`: `out_RX[i] <= ~F0` (presionado en *make*, soltado en *break*) |
+| `OUT_RX` | Registro `out_RX` y banderas `F0` y `E0`: `out_RX[i] <= ~F0` (presionado en *make*, soltado en *break*) |
 | `COUNT_DONE` + `COMP_DONE` | Contador descendente de 30 ciclos; cuando llega a 0, la ventana termina |
 
 **Máquina de control** (`controlPS2_FLUJO.v`):
@@ -229,8 +229,8 @@ Los códigos del teclado numérico solo son válidos con `E0 = 0`. El Enter (`5A
 | `RX` | espera `rx_done` → `COMP_ERR` (captura el byte y el error) |
 | `COMP_ERR` | `error = 1` → `RX` (descarta la trama) · `error = 0` → `ID_TRAMA` |
 | `ID_TRAMA` | si es `F0` o `E0`: guarda el prefijo y vuelve a `RX` · si no → `VALID_i` |
-| `VALID_i` | `i` válido → `SALIDA_NES` · no válido → `RX` |
-| `SALIDA_NES` | escribe `out_RX[i] = ~F0` → `DONE` |
+| `VALID_i` | `i` válido → `OUT_RX` · no válido → `RX` |
+| `OUT_RX` | escribe `out_RX[i] = ~F0` → `DONE` |
 | `DONE` | ventana de 30 ciclos; al terminar se limpian `F0`, `E0` e `i` |
 
 Los prefijos pertenecen **al siguiente código recibido**: `F0` y `E0` se guardan como banderas, y se borran después de aplicarse. En una tecla extendida soltada (`E0 F0 código`), `E0` sobrevive al `F0`.
@@ -248,10 +248,9 @@ Los prefijos pertenecen **al siguiente código recibido**: `F0` y `E0` se guarda
 | **FSM que espera niveles** (`CLK = 0`, luego `CLK = 1`) en vez de detectar flancos | Coincide con el diagrama de flujo y simplifica el control; cada bit se cuenta una sola vez |
 | **Paridad acumulada sin start ni stop** | El start (`0`) no cambia el XOR, y el stop se excluye para que el resultado sea exactamente la paridad impar de datos + paridad |
 | **`F0` y `E0` como banderas** en el flujo | Una tecla puede llegar en 1, 2 o 3 bytes; hay que recordar los prefijos entre tramas |
-| **Descartar la trama con error sin tocar `out_RX`** | Un byte corrupto no debe presionar ni soltar un botón |
-| ***Watchdog* por trama** (no por bit) | Un solo contador, sin reinicios, cubre una trama completa con margen |
-| **Ventana de 30 ciclos** (`count_done`) | Mantiene `out_RX` estable mientras la interrupción está activa, para que el procesador lo lea sin condiciones de carrera |
-| **Registro de botones en el periférico** | El procesador solo lee el estado de los 8 botones; no ve prefijos ni bytes crudos |
+| **Descartar la trama con error sin tocar `out_RX`** | Un byte corrupto no debe presionar ni soltar un botón, el flujo al detectar un error no pasa a la trama final del envio |
+| **Ventana de 5 ciclos** (`count_done`) | Mantiene `out_RX` estable mientras la interrupción está activa, para que el procesador lo lea sin condiciones de carrera |
+| **Registro de botones en el periférico** | El procesador solo lee el estado de los 8 botones; no ve prefijos ni bytes crudos, esto se hizo para contar con un formato idoneo de lectura para este como con los demas perifericos |
 
 ---
 ## 6. Variantes alternas del flujo
