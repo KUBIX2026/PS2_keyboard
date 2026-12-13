@@ -18,7 +18,11 @@ module perip_ps2_TB;
   integer width = 0;
   reg previous_irq = 1'b0;
 
-  peripheral_ps2 uut(
+  peripheral_ps2
+`ifdef BENCH
+    #(.REPEAT_CYCLES(4096))
+`endif
+  uut(
     .clk(clk),
     .reset(reset),
     .d_in(d_in),
@@ -44,8 +48,8 @@ module perip_ps2_TB;
         width = width + 1;
       end
       if (previous_irq && !interrupt_request) begin
-        if (width != 30) begin
-          $fatal(1, "DONE: esperado 30 ciclos, recibido %0d", width);
+        if (width != 1) begin
+          $fatal(1, "IRQ: esperado pulso de 1 ciclo, recibido %0d", width);
         end
         pulses = pulses + 1;
         width = 0;
@@ -166,12 +170,34 @@ module perip_ps2_TB;
     repeat (20) @(negedge clk);
     leer_registro(5'h10, 32'h00000000);
 
+`ifdef BENCH
+    // Una sola trama make basta para producir avisos periodicos.
+    pulses = 0;
+    enviar_byte(8'h3B);
+    wait (pulses == 1);
+    enviar_byte(8'h3B);  // Typematic del teclado: conserva la cadencia.
+    repeat (3650) @(negedge clk);
+    if (pulses != 1) $fatal(1, "IRQ adicional antes del intervalo");
+    wait (pulses == 2);
+    repeat (4095) @(negedge clk);
+    if (pulses != 2) $fatal(1, "Intervalo de repeticion corto");
+    @(negedge clk); @(posedge clk); #2;
+    if (pulses != 3) $fatal(1, "Falta repeticion periodica");
+    leer_registro(5'h10, 1);
+
+    enviar_byte(8'hF0);
+    enviar_byte(8'h3B);
+    repeat (4200) @(negedge clk);
+    leer_registro(5'h10, 0);
+    if (pulses != 4) $fatal(1, "IRQ despues de soltar la ultima tecla");
+`endif
+
     $display("PASS: peripheral_ps2, registros, botones, reset e interrupcion DONE");
     $finish;
   end
 
   initial begin
-    #100000;
+    #250000;
     $fatal(1, "Tiempo de simulacion agotado");
   end
 

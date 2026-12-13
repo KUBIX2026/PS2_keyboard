@@ -1,9 +1,9 @@
 // Control del periferico. Los prefijos pertenecen al siguiente codigo recibido.
 module controlPS2_FLUJO( clk, rst, rx_done, comp_err, is_f0, is_e0, valid_i,
                          comp_done, rst_dp, load_rx, set_f0, set_e0,
-                         wr_out, irq, clean, wait_idle, idle );
+                         wr_out, irq, clean, wait_idle, idle, duplicate_make, repeat_irq );
   input clk, rst, rx_done, comp_err, is_f0, is_e0, valid_i, comp_done;
-  input idle;
+  input idle, duplicate_make, repeat_irq;
   output wait_idle;
   output rst_dp, load_rx, wr_out, clean;
   output reg set_f0, set_e0, irq;
@@ -18,7 +18,7 @@ module controlPS2_FLUJO( clk, rst, rx_done, comp_err, is_f0, is_e0, valid_i,
   assign wait_idle = (state == WAIT_IDLE);
   assign clean = (state == RESET);
   // El registro NES se actualiza en el flanco que inicia la IRQ.
-  assign wr_out = (state == OUT_RX);
+  assign wr_out = (state == OUT_RX) && !repeat_irq;
 
   initial begin
     state = START;
@@ -45,11 +45,11 @@ module controlPS2_FLUJO( clk, rst, rx_done, comp_err, is_f0, is_e0, valid_i,
             set_f0 <= is_f0;
             set_e0 <= is_e0;
             state <= RX;
-          end else if (valid_i) begin
+          end else if (valid_i && !duplicate_make) begin
             state <= OUT_RX;
           end else state <= RESET;
         end
-        OUT_RX: begin
+        OUT_RX: if (!repeat_irq) begin
           irq <= 1;
           state <= DONE;
         end

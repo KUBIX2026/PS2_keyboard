@@ -98,7 +98,8 @@ module PS2_FLUJO_TB;
     end
   endtask
 
-  // Monitor: DONE cuenta 30 ciclos, F0 se conserva y CLEAN limpia F0, E0, done_t.
+  // Monitor: el nivel interno de IRQ de trama dura 30 ciclos, count_done
+  // es su pulso de 1 ciclo, F0 se conserva y CLEAN limpia F0, E0, done_t.
   wire F0 = uut.u_datapath.F0;
   wire E0 = uut.u_datapath.E0;
   integer ciclos_done = 0;
@@ -112,7 +113,7 @@ module PS2_FLUJO_TB;
       vio_done    = 1'b0;
     end else if (uut.wr_out) begin
       f0_aplicado = F0;
-    end else if (uut.count_done) begin
+    end else if (uut.irq_level) begin
       if (F0 !== f0_aplicado)
         $fatal(1, "F0 debe conservarse durante DONE");
       ciclos_done = ciclos_done + 1;

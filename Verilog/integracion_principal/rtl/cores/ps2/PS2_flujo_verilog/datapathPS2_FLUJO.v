@@ -20,6 +20,7 @@ module datapathPS2_FLUJO #( parameter AV = 2700 ) (
   output       is_f0,
   output       is_e0,
   output       valid_i,
+  output       duplicate_make,
   output       done_t,
   output [7:0] out_RX
 );
@@ -104,6 +105,7 @@ module datapathPS2_FLUJO #( parameter AV = 2700 ) (
   end
 
   assign out_RX = out_reg;
+  assign duplicate_make = !F0 && out_reg[indice];
 
   // El flanco de escritura cuenta como inicio del primer ciclo de IRQ.
   reg [4:0] count_done_reg;

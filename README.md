@@ -52,7 +52,7 @@ Tal como se muestra en el diagrama para la recepcion se decidio como principal a
 ### Diagramas de identificacion de trama:
 Para este caso debido a la naturaleza de la identificacion se hizo uso de un switchcase, igualmente tiene su equivalente en archivo verilog
 <p align="center">
-  <img src="Imagenes/ID_TRAMA_FINAL.png" alt="Diagrama de identificación de trama PS/2" width="900">
+  <img src="Imagenes/ID_TRAMA_FINAL.png" alt="Diagrama de identificación de trama PS/2" width="300">
 </p>
 
 ### Diagrama de flujo y FSM del flujo general:
