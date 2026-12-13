@@ -267,15 +267,6 @@ Qué cambia:
 1. **Timeout por bit.** El contador se recarga en cada flanco de `CLK_PS2` y mide el tiempo entre dos flancos (límite `AV`, el doble de la fase más larga legal). Si se agota, la FSM de timeout (4 estados: `ESPERA`, `BAJO`, `ALTO`, `ST_ERROR`) activa `TOUT`, el receptor termina con `error = 1` y limpia el datapath en ese mismo momento.
 2. **Bus listo.** El receptor solo se arma cuando `CLK_PS2 = 1` y `DATA_PS2 = 1` llevan estables al menos 4 ciclos (`LISTO`). Un bloque nuevo del datapath cuenta esos ciclos.
 3. **Reposo tras un corte.** Después de un timeout el receptor no se rearma hasta que el bus esté en reposo `AV` ciclos (`REPOSO`). Así no toma los bits restantes de la misma trama como una trama nueva. Un error de paridad no exige este reposo largo.
-
-La FSM de control mantiene los mismos 8 estados y la misma codificación; `START` espera el bus listo y `NEG_CLK` y `POS_CLK` pasan a `ST_ERROR` si llega `TOUT`. La interfaz externa del receptor no cambia, así que el flujo, `ID_trama` y el periférico se usan sin modificar.
-
-<p align="center">
-  <img src="Imagenes/recepcion_bit_a_bit.png" alt="Diagrama de recepción bit a bit">
-</p>
-
-**Limitación conocida:** si el teclado mantiene `CLK` y `DATA` en alto durante `AV` ciclos a mitad de trama, eso es idéntico a un bus en reposo; el resto de la trama se lee como una trama nueva, que casi siempre falla por paridad o formato y el flujo descarta. Un teclado real no hace eso.
-
 Más detalles, tablas de estados y pruebas en [`src/alternativa_bit_a_bit/README.md`](./src/alternativa_bit_a_bit/README.md).
 
 ---
