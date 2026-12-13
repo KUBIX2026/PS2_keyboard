@@ -1,10 +1,11 @@
-# Implementación en Verilog del periférico PS/2
+# Implementación del periférico PS/2
 
 # Función dentro del proyecto
 El driver PS/2 desarrollado en este repositorio cumple la función de comunicar la CPU usada en el proyecto KUBIX2026 con teclados regidos bajo el protocolo de comunicación PS/2, de manera que estos dispositivos puedan trabajar como controles siguiendo el mismo formato usado en los demás periféricos que hacen parte del proyecto (control de NES y mouse). Para este fin el driver se encarga de recibir los scancodes de parte del teclado (instrucciones del teclado expresadas en valores de bits), filtrar las teclas que equivalen a cada botón del mando de NES, integrarlos a un flujo general que permita el manejo adecuado de posibles errores e integrar su comunicación con la CPU de manera que esta pueda acceder a los datos recibidos para ser expresados en acciones dentro del juego.
 
 
 ## Índice
+- [Para ir al Protocolo PS/2](./Protocolo_PS2.md)
 
 1. [Funciones y arquitectura del periférico](#1-funciones-y-arquitectura-del-periférico)
 2. [Diagramas representativos](#2-diagramas-representativos)
@@ -17,52 +18,76 @@ El driver PS/2 desarrollado en este repositorio cumple la función de comunicar 
 
 ---
 
+
+
 ## 1. Funciones y arquitectura del periférico
 
-El teclado en todas sus variantes representa cada una de sus teclas como tramas serie de 11 bits; estas son enviadas por las líneas físicas `CLK_PS2` y `DATA_PS2` (ver [`/Protocolo_PS2.md`](/Protocolo_PS2.md)). Con estos datos el periférico realiza un procesamiento que los vuelve legibles para la CPU y la lógica programable. Para esto:
+El teclado en todas sus variantes representa cada una de sus teclas como tramas serie de 11 bits; estas son enviadas por las líneas físicas `CLK_PS2` y `DATA_PS2` (<small>explicado más a fondo en [`Protocolo_PS2.md`](./Protocolo_PS2.md)</small>).
 
-1. **Guarda y comprueba**: el driver lee las líneas del bus y las guarda en una trama siguiendo los flancos de bajada (esto sucede en `RX_PS2.v`).
-2. **Identifica**: recibida la trama, por medio de un *switch-case* se filtra lo recibido para quedarse solo con los scancodes que representan los botones del control.
+Con estos datos el periférico realiza un procesamiento que los vuelve legibles para la CPU y la lógica programable. Para este fin:
+
+1. **Guarda y comprueba**: el driver lee las líneas del bus y las guarda en una trama siguiendo los flancos de bajada del reloj propio del teclado.
+2. **Identifica**: recibida la trama, por medio de un *switch-case* se filtran los scancodes equivalentes a un botón del control.
 3. **Envía siguiendo un formato establecido**: los datos se exponen en el registro de botones `out_RX[7:0]`; el bit de cada botón queda en `1` al presionar la tecla (*make*) y en `0` al soltarla (*break*, precedido por `F0`).
 4. **Detecta errores**: mediante un *timeout* el sistema identifica *glitches* en el envío de las tramas, detiene la recepción a mitad de trama y reinicia para esperar el siguiente envío.
-5. **Se integra a la CPU**: mediante `perip_ps2.v` se exponen las salidas del flujo (`done` y `out_RX`) como señales legibles para la CPU; desde `SOC.v` se instancia el periférico y se le asignan direcciones de memoria, de modo que sean leíbles por las funciones de `hwps2.c`.
+5. **Se integra a la CPU**: ya con el flujo principal en Verilog se exponen sus salidas (`done` y `out_RX`) como señales legibles para la CPU; desde `SOC.v` se instancia el periférico y se le asignan direcciones de memoria, de modo que sean leíbles por las funciones de `hwps2.c`.
 
-**Mapa de botones:** cada botón tiene su equivalente en tecla para el teclado numérico y el alfanumérico. Cada botón levanta una bandera (índice de bit en `out_RX`) y la baja al soltarse, según `ID_trama.v`:
+A lo largo del documento se explica a fondo cómo cada una de estas partes se realiza mediante el código.
 
-| Bit | Botón | Teclas (set 2) |
-| :-: | :-- | :-- |
-| 0 | A | `3B` (J) · `75` (teclado numérico 8) |
-| 1 | B | `42` (K) · `06` (F2 del pad) |
-| 2 | Select | `29` (Espacio) · `70` (teclado numérico 0) |
-| 3 | Start | `5A` (Enter, también Enter del teclado numérico `E0 5A`) |
-| 4 | Up | `1D` (W) · `72` (teclado numérico 2) |
-| 5 | Down | `1B` (S) · `7A` (teclado numérico 3) |
-| 6 | Left | `1C` (A) · `71` (teclado numérico `.`) |
-| 7 | Right | `23` (D) · `74` (teclado numérico 6) |
-Las teclas del teclado numérico comparten código con teclas extendidas (por ejemplo `75` es el `8` del teclado numérico y también la flecha ↑ con prefijo `E0`). Por eso `ID_trama` solo acepta esos códigos cuando **no** vienen precedidos por `E0`.*
+## Mapa de botones
+Cada botón tiene su equivalente en tecla para el teclado numérico y el alfanumérico. Tal como se mencionó anteriormente, al presionar una tecla equivalente a un botón se levanta una bandera (índice de bit en `out_RX`) y se baja al soltarse, todo esto según el filtro dado por la identificación de la trama:
+
+<table align="center">
+<tr>
+<td align="center">
+<img src="Imagenes/Controles.svg" alt="Controles de la consola" width="445">
+</td>
+<td align="center">
+<img src="Imagenes/Controles_padNumerico.svg" alt="Controles del pad numérico" width="500">
+</td>
+</tr>
+</table>
+
+<div style="clear: both;"></div>
+
+| Bit | Botón NES | Teclado | Make | Break | Pad | Make | Break |
+|:---:|-----------|---------|:----:|:-----:|-----|:----:|:-----:|
+| 0 | A      | J       | `3B` | `F0 3B` | 8     | `75`    | `F0 75`    |
+| 1 | B      | K       | `42` | `F0 42` | F2    | `06`    | `F0 06`    |
+| 2 | Select | Espacio | `29` | `F0 29` | 0     | `70`    | `F0 70`    |
+| 3 | Start  | Enter   | `5A` | `F0 5A` | Enter | `E0 5A` | `E0 F0 5A` |
+| 4 | Up     | W       | `1D` | `F0 1D` | 2     | `72`    | `F0 72`    |
+| 5 | Down   | S       | `1B` | `F0 1B` | 3     | `7A`    | `F0 7A`    |
+| 6 | Left   | A       | `1C` | `F0 1C` | .     | `71`    | `F0 71`    |
+| 7 | Right  | D       | `23` | `F0 23` | 6     | `74`    | `F0 74`    |
+
+
+
+Los scancodes del teclado numérico comparten código con teclas extendidas (por ejemplo `75` es el `8` del teclado numérico y también la flecha ↑ con prefijo `E0`). Por eso `ID_trama` solo acepta esos códigos cuando **no** vienen precedidos por `E0`.
+
 ---
 ## 2. Diagramas representativos
-Cada uno de los diagramas aqui desarrollados son la base para poder desarrollar el codigo de verilog, representan el flujo de datoss y estados en los que se maneja el driver
-### Diagramas de flujo y fsm recepcion:
-Tal como se muestra en el diagrama para la recepcion se decidio como principal alternativa hacer uso de una segunda FSM que maneje el timeout paralelamente a la recepcion, cada una de las unidades de control y caminos de datos tienen su equivalente en archivo verilog y su respectivo top que intercomunica estos archivos.
+Cada uno de los diagramas aquí desarrollados es la base para el código de Verilog: representan el flujo de datos y los estados en los que se maneja el programa, además de constituir el punto más importante y definitorio para el desarrollo adecuado del driver.
+### Diagrama de flujo y FSM de recepción
+Tal como se muestra en el diagrama, para la recepción se decidió usar tanto una FSM principal (recepción) como una segunda FSM que maneja el timeout en paralelo a la primera. Cada una de las unidades de control y caminos de datos tiene su equivalente en archivo Verilog y su respectivo top que intercomunica estos archivos.
 <p align="center">
   <img src="Imagenes/RX_TECLADO_FINAL.png" alt="Diagrama de caja negra">
 </p>
 
-### Diagramas de identificacion de trama:
-Para este caso debido a la naturaleza de la identificacion se hizo uso de un switchcase, igualmente tiene su equivalente en archivo verilog
+### Diagrama para la identificación de trama
+Para este caso, debido a la naturaleza de la identificación, se usó un *switch-case*; igualmente tiene su equivalente en archivo Verilog.
 <p align="center">
   <img src="Imagenes/ID_TRAMA_FINAL.png" alt="Diagrama de identificación de trama PS/2" width="300">
 </p>
 
-### Diagrama de flujo y FSM del flujo general:
-De igual manera a la recepcion cuenta con su datapath y camino de datos donde instancia la recepcion e ID trama para conectarlas entre si, conectando el datapath y unidad de control en su respectivo top
+### Diagrama de flujo y FSM del flujo general
+De igual manera que la recepción, cuenta con su unidad de control y camino de datos, donde se instancian la recepción e `ID_trama` para conectarlas entre sí. El datapath y la unidad de control se enlazan en su archivo top, de modo que pueda modificar la salida en función de las teclas presionadas.
 <p align="center">
   <img src="Imagenes/diagrama_ps2-FLUJO FINAL.png" >
 </p>
 
-### Caja negra y Diagrama de bloques
-Los diagramas de bloque y caja negra representan el flujo como modulos con entradas y salidas, esto permite realizar adecuadamente la integracion a partir de comprender que espera y que recibe nuestro driver
+### Caja negra y diagrama de bloques
+Los diagramas de bloques y de caja negra representan el flujo como módulos con entradas y salidas. Esta clase de representación permite realizar adecuadamente la integración, a partir de comprender qué espera y qué entrega nuestro driver.
 <p align="center">
 <p align="center"><em> Caja negra</em></p>
   <img src="Imagenes/cn_final.png" alt="Diagrama de caja negra del periférico PS/2">
@@ -79,17 +104,17 @@ Los diagramas de bloque y caja negra representan el flujo como modulos con entra
 
 ## 3. Estructura de archivos
 
-### 3.1 Carpetas y archivos del flujo y las pruebas de funcionamiento del driver (`Verilog/integracion_principal/rtl/cores/ps2/`)
+### 3.1 Carpetas y archivos del flujo y las pruebas de funcionamiento del driver (`src/integracion/rtl/cores/ps2/`)
 
 | Archivo | Descripción |
 | :-- | :-- |
-| **`Recepcion_verilog/`** | Archivos propios de la recepción del teclado: la máquina de control de la recepción (`controlRX_PS2.v`), su datapath (`datapathRX_PS2.v`), la máquina de control y el datapath del timeout (`controlTIMEOUT_PS2.v` y `datapathTIMEOUT_PS2.v`) y el top de la recepción (`RX_PS2.v`), además de otros archivos de simulación y prueba (testbench y makefile para la carga en la FPGA). |
+| **`Recepcion_verilog/`** | Archivos propios de la recepción del teclado: la máquina de control de la recepción (`controlRX_PS2.v`), su datapath (`datapathRX_PS2.v`), la máquina de control y el datapath del timeout (`controlTIMEOUT_PS2.v` y `datapathTIMEOUT_PS2.v`) junto con el top de la recepción (`RX_PS2.v`), además de otros archivos de simulación y prueba (testbench y makefile para la carga en la FPGA). |
 | **`IdentificarTrama_verilog/`** | Contiene el código encargado de filtrar las tramas (`ID_trama.v`) junto con su makefile y testbench. |
 | **`PS2_flujo_verilog/`** | Contiene la máquina de control (`controlPS2_FLUJO.v`), el datapath (`datapathPS2_FLUJO.v`) y el top del driver, junto con archivos de prueba (testbench del envío y del timeout, y el makefile para la carga en la FPGA). |
-| **`perip_ps2.v`** | Envoltorio del periférico: instancia el top del driver, genera la interrupción y expone sus salidas por posiciones de memoria (ver sección 3.2). |
 
 
-### 3.2 Archivos de integración (`Verilog/integracion_principal`)
+
+### 3.2 Archivos de integración (`src/integracion/`)
 
 Conjunto de archivos para la integración con el resto del proyecto KUBIX, basado en el repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN).
 
@@ -97,8 +122,8 @@ Conjunto de archivos para la integración con el resto del proyecto KUBIX, basad
 | :-- | :-- |
 | `rtl/cores/ps2/perip_ps2.v` | Envoltorio del periférico: instancia el top del driver, genera la interrupción y expone sus salidas (`buttons` y `done`) permitiendo su lectura por posiciones de memoria. Va acompañado de su makefile y testbench para pruebas. |
 | `rtl/SOC.v` | Instancia el periférico y le asigna sus direcciones de memoria, junta las interrupciones de los periféricos y define los pines que usa cada entrada. |
-| `firmware/c/libfemtorv/hwps2.c` | Driver en C: mediante funciones en C el programa lee de la lógica programable las salidas del flujo (`hw_ps2_buttons`, los botones presionados, y `hw_ps2_done`). |
-| `firmware/c/libfemtorv/include/peripheral_registers.h` | Mapa de registros (`PS2_BASE`, `PS2_BUTTONS`, `PS2_DONE`) |
+| `firmware/c/libfemtorv/hwps2.c` | Driver en C: mediante funciones en C el programa lee de la lógica programable las salidas del flujo (`hw_ps2_buttons`, los botones presionados, y `hw_ps2_done`). Está pensado para usarse dentro de la lógica de los juegos para consultar el estado de los botones. |
+| `firmware/c/libfemtorv/include/peripheral_registers.h` | Mapa de registros (**`PS2_BASE`**, `PS2_BUTTONS`, `PS2_DONE`) |
 | `firmware/c/hello.c`, `test_printf.c`, `test_hwmath.c`, `panel_test.c`, `panel_start.S`, `panel_linker.ld`, `include/femtostdlib.h` | Programas de ejemplo y utilidades del SoC base del curso; no forman parte del PS/2 |
 | `firmware/firmware_words_src/` | Fuente (`firmware_words.cpp`) y binario del generador de HEX (Linux x86-64) |
 
@@ -164,7 +189,7 @@ Mientras la recepción avanza, cada bit recibido reinicia la cuenta (vía `rx_do
 
 ### 4.2 `ID_trama`: identificación del byte
 
-Bloque **combinacional** (un `case` grande) que implementa el diagrama `id_trama.png`.
+Bloque **combinacional** (un `case` grande) que implementa la identificación de trama.
 
 | Entrada | Descripción |
 | :-- | :-- |
@@ -231,11 +256,12 @@ Los prefijos pertenecen **al siguiente código recibido**: `F0` y `E0` se guarda
 ---
 ## 6. Variantes alternas del flujo
 
-### 6.1 Watchdog: 
-Debido a la posibilidad de que el uso de 2 FSM pudiera afectar a la memoria se decidio crear un respaldo que trabajar con un watchdog (version del timeout que vive dentro del datapath de la recepcion)
-### 6.2 Bit a bit 
+### 6.1 Watchdog
+Ante la posibilidad de que el uso de 2 FSM afectara a la memoria disponible para el driver, se creó una segunda versión del flujo que trabaja con un *watchdog* (una versión del timeout que vive dentro del datapath de la recepción, sin una FSM separada). Sus archivos y variantes de los diagramas se encuentran en `src/alternativa_watchdog`.
 
-(EXPLICACION)
+### 6.2 Bit a bit
+
+(EXPLICACIÓN)
 
 
 
@@ -246,13 +272,24 @@ Debido a la posibilidad de que el uso de 2 FSM pudiera afectar a la memoria se d
 
 - El SoC base, el CPU FemtoRV32 y el material de plantilla provienen del repositorio del curso [`cicamargoba/digital_UN`](https://github.com/cicamargoba/digital_UN), propiedad de [@cicamargo](https://github.com/cicamargoba).
 - `ps2.v` es el controlador PS/2 de referencia del proyecto Milkymist (© Takeshi Matsuya, © Sebastien Bourdeauducq, GPL v3). Se incluye como referencia y no forma parte del flujo.
-- Protocolo PS/2: referencias técnicas en [`/Protocolo_PS2.md`](/Protocolo_PS2.md#créditos-y-referencias).
+- Protocolo PS/2: referencias técnicas en [`Protocolo_PS2.md`](./Protocolo_PS2.md#créditos-y-referencias).
+
+### Herramientas de código abierto
+
+El diseño se desarrolló, simuló, sintetizó y cargó con herramientas libres:
+
+- **[Icarus Verilog](https://github.com/steveicarus/iverilog)** — simulación de los testbenches.
+- **[Yosys](https://github.com/YosysHQ/yosys)** — síntesis lógica.
+- **[openFPGALoader](https://github.com/trabucayre/openFPGALoader)** — carga del bitstream a la placa.
+- **[GTKWave](https://gtkwave.sourceforge.net/)** — visualización de ondas de simulación.
+
+Placa utilizada para pruebas: **Tang Nano 9K** (Gowin GW1NR-9). Las herramientas de síntesis y carga se distribuyen juntas en la [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build).
 
 
 ## 8. Responsables
 
-| Integrante |
-| :--- |
-| Iván Felipe Maluche Suárez |
-| Kevin Javier González Luna |
-| Santiago Guillén |
+| Integrante | Trabajo realizado |
+| :--- |:--- |
+| Kevin Javier González Luna | Revisión de la síntesis adecuada y desarrollo principal de la alternativa principal, desarrollo conjunto de los diagramas de flujo |
+| Iván Felipe Maluche Suárez | Documentación del código, desarrollo conjunto de los diagramas de flujo, desarrollo de la alternativa watchdog y de los diagramas de bloques y caja negra |
+| Santiago Guillén | |
