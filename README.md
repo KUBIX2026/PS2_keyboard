@@ -293,4 +293,4 @@ Placa utilizada para pruebas: **Tang Nano 9K** (Gowin GW1NR-9). Las herramientas
 | :--- |:--- |
 | Kevin Javier González Luna | Revisión de síntesis adecuada de los diagramas, desarrollo principal de la alternativa principal y asistencia para integracion con la consola, desarrollo conjunto de los diagramas de flujo |
 | Iván Felipe Maluche Suárez | Documentación del código,  desarrollo de la alternativa watchdog, desarrollo de los diagramas de bloques y caja negra, desarrollo conjunto de los diagramas de flujo |
-| Santiago Guillén | |
+| Santiago Guillén | Desarrollo de la alternativa bit a bit y de sus diagramas, capa de entrada en C (`PS2_input_c`) con interrupción por cambio de estado de tecla y filtro de repeticiones, desarrollo conjunto de los diagramas de flujo |
