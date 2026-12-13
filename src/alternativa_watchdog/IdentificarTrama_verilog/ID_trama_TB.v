@@ -6,7 +6,9 @@
 // Flujo id_trama.png: 'ID_trama' es combinacional, cada caso fija data_rx y
 // la bandera E0, y revisa las salidas tras un pequeno retardo.
 // Expone: is_f0 (0xF0), is_e0 (0xE0), indice (0..7) e idx_valid.
-// Con E0=1 ninguna tecla de la tabla debe validarse (idx_valid=0).
+// Con E0=1 las teclas de keypad que colisionan con flechas extendidas NO se
+// validan; la excepcion es 0x5A (Enter), valido con y sin E0 para que el
+// Enter del keypad (E0 5A) tambien de Start.
 //============================================================================
 module ID_trama_TB;
 
@@ -69,10 +71,12 @@ module ID_trama_TB;
     probar(8'h75, 1'b0, 1'b0, 1'b0, 3'd0, 1'b1);   // Pad 8 -> A
     probar(8'h72, 1'b0, 1'b0, 1'b0, 3'd4, 1'b1);   // Pad 2 -> Up
 
-    $display("--- Con E0=1: una tecla extendida NO debe validarse ---");
+    $display("--- Con E0=1: las teclas de keypad que colisionan NO se validan ---");
     probar(8'h75, 1'b1, 1'b0, 1'b0, 3'd0, 1'b0);   // E0 75 (flecha) -> rechazado
     probar(8'h72, 1'b1, 1'b0, 1'b0, 3'd0, 1'b0);   // E0 72 (flecha) -> rechazado
-    probar(8'h5A, 1'b1, 1'b0, 1'b0, 3'd0, 1'b0);   // E0 5A -> rechazado
+    // Excepcion: 0x5A (Enter) es valido con y sin E0; el Enter del keypad
+    // (E0 5A) tambien debe dar Start.
+    probar(8'h5A, 1'b1, 1'b0, 1'b0, 3'd3, 1'b1);   // E0 5A -> Start valido
 
     $display("--- Byte no reconocido (volver) ---");
     probar(8'h99, 1'b0, 1'b0, 1'b0, 3'd0, 1'b0);   // default

@@ -18,7 +18,7 @@ TOP    = PS2_FLUJO
 
 RX_DIR  = ../Recepcion_verilog
 ID_DIR  = ../IdentificarTrama_verilog
-FPGA_DIR = ../fpga_leds_verilog
+FPGA_DIR = ../fpga_leds_timeout
 
 # Fuentes del flujo PS/2. SALIDA_NES esta inline en datapathPS2_FLUJO.v
 # (no se usa la carpeta salida_nes_verilog).
@@ -26,12 +26,13 @@ SRCS = $(TOP).v controlPS2_FLUJO.v datapathPS2_FLUJO.v \
        $(RX_DIR)/RX_PS2.v $(RX_DIR)/controlRX_PS2.v $(RX_DIR)/datapathRX_PS2.v \
        $(ID_DIR)/ID_trama.v
 
-# Fuentes y restricciones para la FPGA (wrapper cargable a la placa)
-FPGA_TOP  = top_ps2_leds
+# Fuentes y restricciones para la FPGA (wrapper cargable a la placa).
+# El wrapper cargable vive en ../fpga_leds_timeout (top_ps2_timeout_leds).
+FPGA_TOP  = top_ps2_timeout_leds
 DEVICE    = GW1NR-LV9QN88PC6/I5
 FAMILY    = GW1N-9C
 CST       = $(FPGA_DIR)/tangnano9k.cst
-FPGA_SRCS = $(FPGA_DIR)/top_ps2_leds.v $(FPGA_DIR)/leds_ctrl.v $(SRCS)
+FPGA_SRCS = $(FPGA_DIR)/top_ps2_timeout_leds.v $(FPGA_DIR)/leds_ctrl.v $(SRCS)
 
 .PHONY: sim sim_timeout wave synth load flash clean
 

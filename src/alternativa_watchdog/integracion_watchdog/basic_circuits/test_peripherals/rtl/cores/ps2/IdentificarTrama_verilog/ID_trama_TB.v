@@ -7,12 +7,12 @@ module ID_trama_TB;
 
   reg  [7:0] data_rx;
   reg        E0;
-  wire       is_f0, is_e0, valid_i;
+  wire       is_f0, is_e0, idx_valid;
   wire [2:0] indice;
   integer    fallas = 0;
 
   ID_trama uut(.data_rx(data_rx), .E0(E0), .is_f0(is_f0), .is_e0(is_e0),
-               .indice(indice), .valid_i(valid_i));
+               .indice(indice), .idx_valid(idx_valid));
 
   // esperado: i (0..7), -1 = sin tecla, -2 = prefijo F0, -3 = prefijo E0
   task probar;
@@ -23,15 +23,15 @@ module ID_trama_TB;
     begin
       data_rx = b; E0 = e0; #5;
       case (esperado)
-        -2:      ok = is_f0 && !is_e0 && !valid_i;
-        -3:      ok = !is_f0 && is_e0 && !valid_i;
-        -1:      ok = !is_f0 && !is_e0 && !valid_i;
-        default: ok = !is_f0 && !is_e0 && valid_i && (indice == esperado[2:0]);
+        -2:      ok = is_f0 && !is_e0 && !idx_valid;
+        -3:      ok = !is_f0 && is_e0 && !idx_valid;
+        -1:      ok = !is_f0 && !is_e0 && !idx_valid;
+        default: ok = !is_f0 && !is_e0 && idx_valid && (indice == esperado[2:0]);
       endcase
       if (ok !== 1'b1) begin
         fallas = fallas + 1;
         $display("FALLA: data=%02h E0=%b -> f0=%b e0=%b valid=%b i=%0d (esperado %0d)",
-                 b, e0, is_f0, is_e0, valid_i, indice, esperado);
+                 b, e0, is_f0, is_e0, idx_valid, indice, esperado);
       end
     end
   endtask

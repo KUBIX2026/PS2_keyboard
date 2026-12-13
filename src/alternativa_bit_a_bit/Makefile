@@ -13,7 +13,7 @@
 #   make restaurar_soc     devuelve esos archivos a como estan en git
 #   make clean
 
-ORIG   := ../FemtoRV32_PS2/digital_UN/basic_circuits/test_peripherals/rtl/cores/ps2
+ORIG   := ../integracion/rtl/cores/ps2
 BUILD  := build
 IVL    ?= iverilog
 VVP    ?= vvp
