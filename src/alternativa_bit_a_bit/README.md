@@ -57,7 +57,7 @@ Entradas nuevas del control: `LISTO`, `REPOSO`, `TOUT`.
 Bloque nuevo **LISTO**: contador `idle_cnt` que cuenta ciclos seguidos con `CLK_PS2 = 1` y `DATA = 1` y se pone a 0 cuando uno baja. Dos comparadores: `LISTO = (idle_cnt ≥ 4)` y `REPOSO = (idle_cnt = AV)`. Solo lo limpia el reset (no `RST_DP`). Tras el reset arranca en `T_LISTO`: el bus se da por listo.
 
 <p align="center">
-  <img src="../../Imagenes/recepcion_bit_a_bit.png" alt="Diagrama de recepción bit a bit">
+  <img src="../../Imagenes/diagrama_ps2-logica bit a bit.drawio (1).png" alt="Diagrama de recepción bit a bit">
 </p>
 
 ### FSM TIMEOUT (4 estados; entradas `CLK_PS2`, `COMP11`, `COMP_TCOUNT`; salidas `RST_T`, `DEC_T`, `TOUT`)
